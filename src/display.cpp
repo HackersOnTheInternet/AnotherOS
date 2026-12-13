@@ -27,7 +27,7 @@ void write_char(uint64_t x, uint64_t y, const uint8_t character[8], uint32_t col
 	for (uint64_t row = 0; row < 8; ++row) {
 		uint8_t row_bits = character[row];
 		for (uint64_t col = 0; col < 8; ++col) {
-			if ((row_bits >> (7 - col)) & 1) {
+			if ((row_bits >> col) & 1) {
 				for (uint64_t dy = 0; dy < scale; ++dy) {
 					for (uint64_t dx = 0; dx < scale; ++dx) {
 						plot_pixel(x + col * scale + dx, y + row * scale + dy, color);
