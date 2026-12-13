@@ -1,0 +1,2 @@
+char wfk();
+char *inp();

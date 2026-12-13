@@ -27,19 +27,33 @@ void write_char(uint64_t x, uint64_t y, const uint8_t character[8], uint32_t col
 	for (uint64_t row = 0; row < 8; ++row) {
 		uint8_t row_bits = character[row];
 		for (uint64_t col = 0; col < 8; ++col) {
-			if ((row_bits >> col) & 1) {
+			bool on = (row_bits >> col) & 1;
+			uint32_t c = on ? color : 0x00000000;
 				for (uint64_t dy = 0; dy < scale; ++dy) {
 					for (uint64_t dx = 0; dx < scale; ++dx) {
-						plot_pixel(x + col * scale + dx, y + row * scale + dy, color);
+						plot_pixel(x + col * scale + dx, y + row * scale + dy, c);
 					}
 				}
 			}
 		}
 	}
-}
-// PRINT >:)!!1!
-void print(uint64_t x, uint64_t	y, const char *s, uint32_t color, uint64_t scale) {
+// Write :)
+void write(uint64_t x, uint64_t	y, const char *s, uint32_t color, uint64_t scale) {
+	uint64_t bx = x;
+	uint64_t by = y;
 	for (; *s; ++s, x += 8 * scale) {
+		if (s[0] == '\n' && s[1] == '\0') { y += 10 * scale; x = bx; }
 		write_char(x, y, get_glyph(*s), color, scale);
 	}
+}
+// Clear
+void clear(uint64_t color) {
+	if (fbr.response == nullptr || fbr.response->framebuffer_count == 0) { return; }
+	auto *fb = fbr.response->framebuffers[0];
+	uint32_t *p = (uint32_t *)fb->address;
+	uint64_t count = (fb->pitch / 4) * fb->height;
+	for (uint64_t i = 0; i < count; i++) {
+		p[i] = color;
+	}
+
 }

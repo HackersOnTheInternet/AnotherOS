@@ -1,14 +1,17 @@
 // Limine Boot Stuff :/
 #include "display.h"
-#include "limine.h"
-#include <stdint.h>
+#include "logger.h"
+#include "shell.h"
+#include "out.h"
 // Kmain woo!
 extern "C" void kmain() {
     if (display_ready()) {
-        print(20, 20, "[", 0x00FFFFFF, 1);
-        print(27, 20, " OK ", 0x0000FF00, 1);
-        print(60, 20, "] ", 0x00FFFFFF, 1);
-        print(80, 20, "Hello, World!", 0x00FFFFFF, 1);
+        linit();
+        log("Hello, World!", 0);
+        sksh();
+        clear(0x00000000);
+        set_cur(20, 20);
+        log("Shell exit-ed", 0);
     }
     while (true) {
         asm volatile("hlt");
