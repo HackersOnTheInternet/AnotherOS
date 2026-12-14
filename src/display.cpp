@@ -47,7 +47,7 @@ void write(uint64_t x, uint64_t	y, const char *s, uint32_t color, uint64_t scale
 	}
 }
 // Clear
-void clear(uint64_t color) {
+void clear(uint32_t color) {
 	if (fbr.response == nullptr || fbr.response->framebuffer_count == 0) { return; }
 	auto *fb = fbr.response->framebuffers[0];
 	uint32_t *p = (uint32_t *)fb->address;
