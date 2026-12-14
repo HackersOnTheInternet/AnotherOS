@@ -5,5 +5,5 @@
 ### PR/MR rules:
 ### Must have a clear fix and/or addition of features to the kernel
 ### Must be verified for compilation
-### The reason for the PR/MR must be made clear in the PR
+### The reason for the PR/MR must be made clear in the PR/MR
 ### That's it.
