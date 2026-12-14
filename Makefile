@@ -1,21 +1,32 @@
+
+CXX = g++
+
 CXXFLAGS = -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti \
            -fno-stack-protector -fno-pic -mno-red-zone -mcmodel=kernel \
            -mno-sse -mno-mmx -mno-80387 -m64 -Wall -I src
-LDFLAGS  = -nostdlib -static -T linker.ld -z max-page-size=0x1000
+
+LDFLAGS = -nostdlib -static -T linker.ld -z max-page-size=0x1000
 
 BUILD = build
-SRCS  = $(wildcard src/*.cpp)
-OBJS  = $(patsubst src/%.cpp,$(BUILD)/%.o,$(SRCS))
+
+# Recursively discover all C++ source files.
+SRCS = $(shell find src -type f -name '*.cpp')
+
+# Preserve source directory structure in build/.
+OBJS = $(patsubst src/%.cpp,$(BUILD)/%.o,$(SRCS))
 
 all: $(BUILD)/os.iso
 
+# Compile source files into object files.
 $(BUILD)/%.o: src/%.cpp
-	@mkdir -p $(BUILD)
-	g++ $(CXXFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+# Link all object files into the kernel.
 $(BUILD)/kernel.elf: $(OBJS)
-	g++ $(LDFLAGS) $(OBJS) -o $@
+	$(CXX) $(LDFLAGS) $(OBJS) -o $@
 
+# Build bootable ISO.
 $(BUILD)/os.iso: $(BUILD)/kernel.elf limine.conf
 	rm -rf $(BUILD)/iso
 	mkdir -p $(BUILD)/iso/boot/limine $(BUILD)/iso/EFI/BOOT
