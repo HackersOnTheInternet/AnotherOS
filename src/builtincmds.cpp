@@ -6,30 +6,11 @@
 #include "display.h"
 #include "builtincmds.h"
 #include <array>
-#include <cstddef>
 #include "tools.h"
 struct command {
     const char* name;
     int (*func)();
 };
-template <std::size_t N>
-static bool contains(const char* (&arr)[N], const char* target) {
-    for (std::size_t i = 0; i < N; ++i) {
-        if (arr[i] != nullptr && streq(arr[i], target) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-bool command_exists(char* cmd) {
-    const char* cmds[] = {"clear", "test", "help", "cls"};
-
-    if (contains(cmds, cmd)) {
-        return true;
-    }
-
-    return false;
-}
 // write commands here
 int cmd_test() {
     print("Success", 0x0000FF00, 1);
@@ -47,10 +28,10 @@ int cmd_cls() {
     return 1;
 }
 int cmd_help() {
-    println("Help\n", 0x00FFFFFF, 1);
-    println("clear - clears screen\n", 0x00FFFFFF, 1);
-    println("help - shows this\n", 0x00FFFFFF, 1);
-    println("test - testing\n", 0x00FFFFFF, 1);
+    println("Help", 0x00FFFFFF, 1);
+    println("clear - clears screen", 0x00FFFFFF, 1);
+    println("help - shows this", 0x00FFFFFF, 1);
+    println("test - testing", 0x00FFFFFF, 1);
     return 0;
 }
 // define commands here
@@ -66,5 +47,6 @@ int run_command(char* cmd) {
             return func();
         }
     }
+    // make like sbin check here
     return -1;
 }

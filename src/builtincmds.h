@@ -3,5 +3,4 @@
 //
 #pragma once
 
-bool command_exists(char* cmd);
 int run_command(char* cmd);

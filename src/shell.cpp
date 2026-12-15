@@ -33,11 +33,9 @@ char *scp() {
     }
 }
 void rc(char *cmd) {
-    if (command_exists(cmd)) {
-        run_command(cmd);
-    } else {
-        print("Command does not exist", 0x00FF0000, 1);
-        print("\n", 0x00FFFFFF, 1);
+    int output = run_command(cmd);
+    if (output == -1){
+        println("Command does not exist", 0x00FF0000, 1);
     }
 }
 void sksh() {
