@@ -11,11 +11,11 @@
 ### (bash)
 ```bash
 ./setup-limine.bash
-make clean && make
+make clean && make run
 ```
 ### (fish, because one of our contributors use fish)
 ```fish
 ./setup-limine.fish
-make clean && make
+make clean && make run
 ```
 ## after, the ISO will be in build/os.iso
