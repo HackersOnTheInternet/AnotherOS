@@ -47,10 +47,10 @@ int cmd_cls() {
     return 1;
 }
 int cmd_help() {
-    println("Help\n", 0x00FFFFFF, 1);
-    println("clear - clears screen\n", 0x00FFFFFF, 1);
-    println("help - shows this\n", 0x00FFFFFF, 1);
-    println("test - testing\n", 0x00FFFFFF, 1);
+    println("Help", 0x00FFFFFF, 1);
+    println("clear - clears screen", 0x00FFFFFF, 1);
+    println("help - shows this", 0x00FFFFFF, 1);
+    println("test - testing", 0x00FFFFFF, 1);
     return 0;
 }
 // define commands here
