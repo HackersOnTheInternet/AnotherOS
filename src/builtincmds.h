@@ -1,6 +1,4 @@
-//
-// Created by slushy on 2026-12-14.
-//
+// builtins header
 #pragma once
 
 int run_command(char* cmd);
