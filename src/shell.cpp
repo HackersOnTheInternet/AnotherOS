@@ -16,12 +16,14 @@ char *scp() {
         }
         if (ts == '\b') {
             if (tkp) {
-                tkp--;
                 Cursor curv = get_cur_val();
-                uint64_t nx = curv.x - 8;
-                set_cur(nx, curv.y);
-                print(" ", 0x00FFFFFF, 1);
-                set_cur(nx, curv.y);
+                if (curv.x > 20 + 8 * 17) {
+                    tkp--;
+                    uint64_t nx = curv.x - 8;
+                    set_cur(nx, curv.y);
+                    print(" ", 0x00FFFFFF, 1);
+                    set_cur(nx, curv.y);
+                }
             }
             continue;
         }
