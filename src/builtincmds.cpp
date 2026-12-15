@@ -35,9 +35,10 @@ int cmd_help() {
     return 0;
 }
 // define commands here
-constexpr std::array<command, 4> cmdmap {{
+constexpr std::array<command, 5> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
+    {.name = "cuda", .func = cmd_cls},
     {.name = "help", .func = cmd_help},
     {.name = "test", .func = cmd_test}
 }};
