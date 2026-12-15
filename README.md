@@ -7,3 +7,15 @@
 ### Must be verified for compilation
 ### The reason for the PR/MR must be made clear in the PR/MR
 ### That's it.
+## Making
+### (bash)
+```bash
+./setup-limine.bash
+make clean && make
+```
+### (fish, because one of our contributors use fish)
+```fish
+./setup-limine.fish
+make clean && make
+```
+## after, the ISO will be in build/os.iso
