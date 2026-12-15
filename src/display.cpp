@@ -40,17 +40,18 @@ void write_char(uint64_t x, uint64_t y, const uint8_t character[8], uint32_t col
 // Write :)
 void write(uint64_t x, uint64_t	y, const char *s, uint32_t color, uint64_t scale) {
 	uint64_t bx = x;
-	uint64_t by = y;
+	//uint64_t by = y; //unused variable
+
 	for (; *s; ++s, x += 8 * scale) {
 		if (s[0] == '\n' && s[1] == '\0') { y += 10 * scale; x = bx; }
 		write_char(x, y, get_glyph(*s), color, scale);
 	}
 }
 // Clear
-void clear(uint32_t color) {
+void clear(uint64_t color) {
 	if (fbr.response == nullptr || fbr.response->framebuffer_count == 0) { return; }
 	auto *fb = fbr.response->framebuffers[0];
-	uint32_t *p = (uint32_t *)fb->address;
+	uint64_t *p = (uint64_t *)fb->address;
 	uint64_t count = (fb->pitch / 4) * fb->height;
 	for (uint64_t i = 0; i < count; i++) {
 		p[i] = color;

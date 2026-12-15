@@ -3,6 +3,7 @@
 #include "out.h"
 #include "display.h"
 #include "tools.h"
+#include "builtincmds.h"
 // Shell command prompt
 static char inpd[65535] = "";
 char *scp() {
@@ -30,15 +31,9 @@ char *scp() {
     }
 }
 void rc(char *cmd) {
-    if (streq(cmd, "test")) {
-        print("Success", 0x0000FF00, 1);
-        print("\n", 0x00FFFFFF, 1);
+    if (command_exists(cmd)) {
+        run_command(cmd);
     } else {
-        if (streq(cmd, "clear")) {
-            clear(0x00000000);
-            set_cur(20,20);
-            return;
-        }
         print("Command does not exist", 0x00FF0000, 1);
         print("\n", 0x00FFFFFF, 1);
     }

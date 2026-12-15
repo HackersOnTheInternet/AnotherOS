@@ -39,3 +39,8 @@ void print(const char *s, uint32_t color, uint64_t scale) {
     write(cur.x, cur.y, s, color, scale);
     cur.x += (len * 8) * scale;
 }
+void println(const char *s, uint32_t color, uint64_t scale) {
+    if (!s) return;
+    print(s, color, scale);
+    print("\n", color, scale);
+}
