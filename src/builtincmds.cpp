@@ -1,7 +1,4 @@
-//
-// Created by slushy on 2026-12-14.
-//
-
+// builtins.
 #include "out.h"
 #include "display.h"
 #include "builtincmds.h"
