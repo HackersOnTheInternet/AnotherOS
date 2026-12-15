@@ -5,7 +5,7 @@
 #include "tools.h"
 #include "builtincmds.h"
 // Shell command prompt
-static char inpd[65535] = "";
+static char inpd[131070] = "";
 char *scp() {
     uint16_t tkp = 0;
     while (true) {
