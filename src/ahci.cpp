@@ -67,7 +67,7 @@ bool sect(uint64_t lba, void *buf, bool w) {
 }
 static uint8_t cache[512];
 static uint64_t cl = ~0ull;
-static boot dirty = false;
+static bool dirty = false;
 
 bool flush() {
     if (dirty) { if (!sect(cl, cache, true)) return false; dirty = false; }
