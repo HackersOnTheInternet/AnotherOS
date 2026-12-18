@@ -41,12 +41,17 @@ $(BUILD)/os.iso: $(BUILD)/kernel.elf limine.conf
 	./limine/limine bios-install $@
 
 run: $(BUILD)/os.iso
-	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M
+	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -drive file=disk.img,format=raw -boot order=d -M q35
+
+run-debug: $(BUILD)/os.iso
+	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -drive file=disk.img,format=raw -boot order=d,menu=on -debugcon stdio -M q35
 
 run-uefi: $(BUILD)/os.iso
-	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -bios /usr/share/edk2/x64/OVMF_CODE.4m.fd
+	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -bios /usr/share/edk2/x64/OVMF_CODE.4m.fd -drive file=disk.img,format=raw
 
 clean:
 	rm -rf $(BUILD)
+	qemu-img create -f raw disk.img 64M
+
 
 .PHONY: all run run-uefi clean

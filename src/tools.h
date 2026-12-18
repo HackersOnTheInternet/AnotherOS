@@ -1,2 +1,13 @@
 #pragma once
+#include <cstddef>
+#include <stdint.h>
 bool streq(const char *a, const char *b);
+void strcpy(char* dest, const char* src, std::size_t dest_size);
+template <std::size_t N>
+char* concat(char (&out)[N], const char* from, const char* add);
+std::size_t strlen(const char* str);
+char* concatfixed(char* out, std::size_t out_size, const char* from, const char* add);
+bool abspath(const char *cwd, const char *path, char *out, uint64_t limit);
+size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens);
+void sleep_ms(uint32_t ms);
+void sleep_seconds(uint64_t seconds);

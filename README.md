@@ -7,6 +7,7 @@
 ### Must be verified for compilation
 ### The reason for the PR/MR must be made clear in the PR/MR
 ### That's it.
+# WARNING: THE CURRENT VERSION WILL FORMAT THE DISK IF RAN. THIS IS NOT A PROBLEM IF YOU ARE USING `make run` CAUSE THAT OPENS A VM, BUT IF YOU ARE PLANNING TO RUN THIS ON REAL HARDWARE, DISABLE THE VARIABLE CALLED "format_disk" IN `disk.cpp`
 ## Making
 ### (bash)
 ```bash

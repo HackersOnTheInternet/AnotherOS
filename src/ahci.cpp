@@ -1,5 +1,6 @@
 // AHCI driver time :O
 #include "pci.h"
+#include "ahci.h"
 #include <stdint.h>
 #include <stddef.h>
 // find ahci devices :)

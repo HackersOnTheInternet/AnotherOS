@@ -22,7 +22,7 @@ char wfk() {
 }
 // Input
 static char inpd[65535] = "";
-char *inp() {
+char *inp(void (*handler)(char *)) {
     uint16_t tkp = 0;
     while (true) {
         char ts = wfk();
@@ -32,6 +32,6 @@ char *inp() {
         if (ts == '\b') {
             if (tkp) tkp--;
         }
-        if (tkp < sizeof(inpd) - 1) inpd[tkp++] = ts;
+        if (tkp < sizeof(inpd) - 1) inpd[tkp++] = ts; handler(&ts);
     }
 }

@@ -4,6 +4,7 @@
 #include "display.h"
 #include "tools.h"
 #include "builtincmds.h"
+#include "sessionvars.h"
 // Shell command prompt
 static char inpd[131070] = "";
 char *scp() {
@@ -37,12 +38,23 @@ void rc(char *cmd) {
     if (output == -1){
         println("Command does not exist", 0x00FF0000, 1);
     }
+    if (output == 1) {
+        println("Command did not complete successfully.", 0x00FF0000, 1);
+    }
+    if (output == 2) {
+        println("Input is too long.", 0x00FF0000, 1);
+    }
+    if (output == 3) {
+        println("Input is not a directory.", 0x00FF0000, 1);
+    }
 }
 void sksh() {
     clear(0x00000000);
     pinit(20, 20);
     while (true) {
-        print("[KERNEL@UNKNOWN] ", 0x00FFFFFF, 1);
+        char result[25 + strlen(cwd)];
+        char* prompt = concatfixed(result, strlen(cwd) + 25, concatfixed(result, strlen(cwd) + 25, "[KERNEL@UNKNOWN ", cwd), " ] ");
+        print(prompt, 0x00FFFFFF, 1);
         char *cmd = scp();
         if (streq(cmd, "exit")) {
             break;

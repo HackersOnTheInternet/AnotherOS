@@ -1,7 +1,147 @@
 // Jus some tools :/
 #include "tools.h"
+#include "logger.h"
+#include <cstddef>
+#include <cstdint>
+
+#include "in.h"
 // String equal tool thing
 bool streq(const char *a, const char *b) {
     while (*a && *a == *b) { a++; b++; }
     return *a == *b;
 }
+// strcpy
+void strcpy(char* dest, const char* src, std::size_t dest_size) {
+    if (!dest || !src || dest_size == 0) {
+        return;
+    }
+    std::size_t i = 0;
+    while (i < dest_size - 1 && src[i] != '\0') {
+        dest[i] = src[i];
+        ++i;
+    }
+    dest[i] = '\0';
+}
+// strlen
+std::size_t strlen(const char* str) {
+    if (!str) return 0;
+    std::size_t len = 0;
+    while (str[len] != '\0') {
+        ++len;
+    }
+    return len;
+}
+// String concat
+
+template <std::size_t N>
+char* concat(char (&out)[N], const char* from, const char* add) {
+    if constexpr (N == 0) return out;
+    std::size_t i = 0;
+    while (from[i] != '\0' && i < N - 1) {
+        out[i] = from[i];
+        ++i;
+    }
+    std::size_t j = 0;
+    while (add[j] != '\0' && i < N - 1) {
+        out[i] = add[j];
+        ++i;
+        ++j;
+    }
+    out[i] = '\0';
+    return out;
+}
+char* concatfixed(char* out, std::size_t out_size, const char* from, const char* add) {
+    if (out_size == 0) return out;
+    std::size_t i = 0;
+    while (from[i] != '\0' && i < out_size - 1) {
+        out[i] = from[i];
+        ++i;
+    }
+    std::size_t j = 0;
+    while (add[j] != '\0' && i < out_size - 1) {
+        out[i] = add[j];
+        ++i;
+        ++j;
+    }
+    out[i] = '\0';
+    return out;
+}
+bool abspath(const char *cwd, const char *path, char *out, uint64_t limit) {
+    if (limit < 2) return false;
+    uint64_t len = 0;
+    const char *src[2] = { *path == '/' ? "" : cwd, path };
+    for (int s = 0; s < 2; s++) {
+        const char *p = src[s];
+        while (*p) {
+            while (*p == '/') p++;
+            uint64_t n = 0;
+            while (p[n] && p[n] != '/') n++;
+            if (n == 2 && p[0] == '.' && p[1] == '.') {
+                while (len && out[--len] != '/') {}
+            } else if (n && !(n == 1 && p[0] == '.')) {
+                if (n + 2 > limit - len) return false;
+                out[len++] = '/';
+                for (uint64_t i = 0; i < n; i++) out[len++] = p[i];
+            }
+            p += n;
+        }
+    }
+    if (!len) out[len++] = '/';
+    out[len] = 0;
+    return true;
+}
+// splitery
+size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
+    if (!out_tokens || max_tokens == 0) {
+        return 0;
+    }
+    for (size_t i = 0; i < max_tokens; ++i) {
+        out_tokens[i] = nullptr;
+    }
+    if (!str) {
+        return 0;
+    }
+    size_t count = 0;
+    char* current = str;
+    while (*current != '\0' && count < max_tokens - 1) {
+        while (*current == delimiter) {
+            ++current;
+        }
+        if (*current == '\0') {
+            break;
+        }
+        out_tokens[count++] = current;
+        while (*current != '\0' && *current != delimiter) {
+            ++current;
+        }
+        if (*current == delimiter) {
+            *current = '\0';
+            ++current;
+        }
+    }
+    return count;
+}
+volatile uint64_t system_ticks = 0;
+extern "C" void timer_irq_handler() {
+    system_ticks++;
+}
+void sleep_ms(uint32_t ms) {
+    for (uint32_t i = 0; i < ms; ++i) {
+        uint8_t port61 = inb(0x61);
+        outb(0x61, (port61 & 0xFD) | 0x01);
+        outb(0x43, 0xB0);
+        uint16_t count = 1193;
+        outb(0x42, static_cast<uint8_t>(count & 0xFF));
+        outb(0x42, static_cast<uint8_t>((count >> 8) & 0xFF));
+        port61 = inb(0x61);
+        outb(0x61, port61 & 0xFE);
+        outb(0x61, port61 | 0x01);
+        while ((inb(0x61) & 0x20) == 0) {
+            asm volatile ("pause");
+        }
+    }
+}
+void sleep_seconds(uint64_t seconds) {
+    sleep_ms(seconds * 1000);
+}
+
