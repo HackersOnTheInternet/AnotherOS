@@ -6,7 +6,6 @@
 #include "tools.h"
 #include "fs.h"
 #include "sessionvars.h"
-#include "keyboard.h"
 #include "shell.h"
 struct command {
     const char* name;
@@ -118,7 +117,7 @@ constexpr std::array<command, 12> cmdmap {{
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
 {.name = "help", .func = cmd_help},
-{.name = "test", .func = cmd_test},
+{.name = "test", .func = cmd_test}, // i did this because yes
     {.name = "ls", .func = cmd_ls},
     {.name = "cd", .func = cmd_cd},
     {.name = "cat", .func = cmd_cat},
@@ -130,6 +129,8 @@ constexpr std::array<command, 12> cmdmap {{
 int run_command(char* cmd) {
     constexpr size_t max = 255;
     char* output[max];
+    if (!cmd) return -2;
+    if (strlen(cmd) < 1) return -2;
     split(cmd, ' ', output, max);
     for (const auto&[name, func] : cmdmap) {
         if (streq(name,output[0])) {

@@ -10,11 +10,11 @@ bool streq(const char *a, const char *b) {
     return *a == *b;
 }
 // strcpy
-void strcpy(char* dest, const char* src, std::size_t dest_size) {
+void strcpy(char* dest, const char* src, size_t dest_size) {
     if (!dest || !src || dest_size == 0) {
         return;
     }
-    std::size_t i = 0;
+    size_t i = 0;
     while (i < dest_size - 1 && src[i] != '\0') {
         dest[i] = src[i];
         ++i;
@@ -29,15 +29,15 @@ size_t strlen(const char* str) {
 }
 // String concat
 
-template <std::size_t N>
+template <size_t N>
 char* concat(char (&out)[N], const char* from, const char* add) {
     if constexpr (N == 0) return out;
-    std::size_t i = 0;
+    size_t i = 0;
     while (from[i] != '\0' && i < N - 1) {
         out[i] = from[i];
         ++i;
     }
-    std::size_t j = 0;
+    size_t j = 0;
     while (add[j] != '\0' && i < N - 1) {
         out[i] = add[j];
         ++i;
@@ -46,14 +46,14 @@ char* concat(char (&out)[N], const char* from, const char* add) {
     out[i] = '\0';
     return out;
 }
-char* concatfixed(char* out, std::size_t out_size, const char* from, const char* add) {
+char* concatfixed(char* out, size_t out_size, const char* from, const char* add) {
     if (out_size == 0) return out;
-    std::size_t i = 0;
+    size_t i = 0;
     while (from[i] != '\0' && i < out_size - 1) {
         out[i] = from[i];
         ++i;
     }
-    std::size_t j = 0;
+    size_t j = 0;
     while (add[j] != '\0' && i < out_size - 1) {
         out[i] = add[j];
         ++i;
@@ -98,6 +98,7 @@ size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
         return 0;
     }
     if (str[0] == '\n') return 0;
+    if (str[0] == '\0') return 0;
     size_t count = 0;
     char* current = str;
     while (*current != '\0' && count < max_tokens - 1) {
@@ -105,6 +106,7 @@ size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
             ++current;
         }
         if (*current == '\0') {
+            qlog("null");
             break;
         }
         out_tokens[count++] = current;
