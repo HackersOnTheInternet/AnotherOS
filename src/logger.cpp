@@ -5,15 +5,11 @@ void log(const char *s, int t) {
     print("[ ", 0x00FFFFFF, 1);
     if (t == 0) print("OK", 0x0000FF00, 1);
 
-    if (t == 1) print("FAIL", 0x00FF0000, 1);
+    if (t == 1) print("NO", 0x00FF0000, 1);
 
-    if (t == 2) print("RUNNING", 0x00FFFF00, 1);
+    if (t == 2) print("UH", 0x00FFFF00, 1);
 
-    if (t == 3) print("DONE", 0x0000FF00, 1);
-
-    if (t == 4) print("STARTING", 0x00FFFF00, 1);
-
-    // TODO: Finish log types ^
+    if (t == 3) print("HM", 0x00FFFF00, 1);
     print(" ] ", 0x00FFFFFF, 1);
     println(s, 0x00FFFFFF, 1);
 }

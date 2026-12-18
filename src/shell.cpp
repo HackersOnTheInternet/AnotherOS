@@ -9,6 +9,7 @@
 static char inpd[131070] = "";
 char *scp() {
     uint16_t tkp = 0;
+    Cursor start = get_cur_val();
     while (true) {
         char ts = wfk();
         if (ts == '\n') {
@@ -19,7 +20,7 @@ char *scp() {
         if (ts == '\b') {
             if (tkp) {
                 Cursor curv = get_cur_val();
-                if (curv.x > 20 + 8 * 17) {
+                if (curv.x > start.x) {
                     tkp--;
                     uint64_t nx = curv.x - 8;
                     set_cur(nx, curv.y);

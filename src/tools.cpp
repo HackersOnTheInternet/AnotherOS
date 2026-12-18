@@ -1,9 +1,8 @@
 // Jus some tools :/
 #include "tools.h"
 #include "logger.h"
-#include <cstddef>
-#include <cstdint>
-
+#include "stdint.h"
+#include "stddef.h"
 #include "in.h"
 // String equal tool thing
 bool streq(const char *a, const char *b) {
@@ -23,12 +22,9 @@ void strcpy(char* dest, const char* src, std::size_t dest_size) {
     dest[i] = '\0';
 }
 // strlen
-std::size_t strlen(const char* str) {
-    if (!str) return 0;
-    std::size_t len = 0;
-    while (str[len] != '\0') {
-        ++len;
-    }
+size_t strlen(const char* str) {
+    size_t len = 0;
+    while (str++) len++;
     return len;
 }
 // String concat
@@ -101,6 +97,7 @@ size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
     if (!str) {
         return 0;
     }
+    if (str[0] == '\n') return 0;
     size_t count = 0;
     char* current = str;
     while (*current != '\0' && count < max_tokens - 1) {
@@ -144,4 +141,3 @@ void sleep_ms(uint32_t ms) {
 void sleep_seconds(uint64_t seconds) {
     sleep_ms(seconds * 1000);
 }
-
