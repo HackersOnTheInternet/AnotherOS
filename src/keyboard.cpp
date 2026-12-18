@@ -42,6 +42,37 @@ static char to_char(uint8_t pk) {
     return use_upper ? keys_shift[pk] : base;
 }
 // WFK :/
+uint8_t getKey() {
+    for (uint8_t i = 0; i < 5; i++) {
+        if (!(inb(0x64) & 1)) continue;
+        uint8_t pk = inb(0x60);
+        if (pk == 0xE0) { extended = true; continue; }
+        bool release = pk & 0x80;
+        uint8_t code = pk & 0x7F;
+        if (extended) {
+            extended = false;
+            if (release) continue;
+            switch (code) {
+                case 0x1C: return '\n';
+                case 0x48: return KEY_UP;
+                case 0x50: return KEY_DOWN;
+                case 0x4B: return KEY_LEFT;
+                case 0x4D: return KEY_RIGHT;
+                default:   continue;
+            }
+        }
+        if (code == 0x2A) { shift_l = !release; continue; }
+        if (code == 0x36) { shift_r = !release; continue; }
+        if (code == 0x3A) {
+            if (!release) { caps = !caps; update_leds(); }
+            continue;
+        }
+        if (release) continue;
+        char c = to_char(code);
+        if (c) return c;
+    }
+    return 0x00;
+}
 char wfk() {
     while (true) {
         if (!(inb(0x64) & 1)) continue;
@@ -51,8 +82,15 @@ char wfk() {
         uint8_t code = pk & 0x7F;
         if (extended) {
             extended = false;
-            if (!release && code == 0x1C) return '\n';
-            continue;
+            if (release) continue;
+            switch (code) {
+                case 0x1C: return '\n';
+                case 0x48: return KEY_UP;
+                case 0x50: return KEY_DOWN;
+                case 0x4B: return KEY_LEFT;
+                case 0x4D: return KEY_RIGHT;
+                default:   continue;
+            }
         }
         if (code == 0x2A) { shift_l = !release; continue; }
         if (code == 0x36) { shift_r = !release; continue; }

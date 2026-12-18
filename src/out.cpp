@@ -44,3 +44,9 @@ void println(const char *s, uint32_t color, uint64_t scale) {
     print(s, color, scale);
     print("\n", color, scale);
 }
+void println(const char *s) {
+    println(s, 0x00FFFFFF, 1);
+}
+void print(const char *s) {
+    print(s, 0x00FFFFFF, 1);
+}

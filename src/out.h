@@ -8,10 +8,12 @@ struct Cursor {
 };
 // Pinit decl
 void pinit(uint64_t x, uint64_t y);
-// Print decl
+// Print decls
 void print(const char *s, uint32_t color, uint64_t scale);
-// Println decl
+void print(const char *s);
+// Println decls
 void println(const char *s, uint32_t color, uint64_t scale);
+void println(const char *s);
 // set_cur decl
 void set_cur(uint64_t x, uint64_t y);
 // get_cur_val decl

@@ -8,16 +8,15 @@
 #include "logger.h"
 #include "sessionvars.h"
 #include "shell.h"
+#include "keyboard.h"
+#include "alloc.h"
+#include "alloc_test.h"
 struct command {
     const char* name;
     int (*func)(char*[255]);
 };
 // write commands here
-int cmd_test(char** argv) {
-    print("Success", 0x0000FF00, 1);
-    print("\n", 0x00FFFFFF, 1);
-    return 0;
-} // argv is an array
+// argv is an array
 int cmd_ls(char** argv) {
     static char full[4096];
     const char *path = argv[1] ? argv[1] : ".";
@@ -86,7 +85,7 @@ int cmd_write(char** argv) {
     static char full[4096];
     if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
     print(">>> ", 0x00FFFFFF, 1);
-    char *items = scp();
+    const char *items = scp();
     fs_write(full, 0, items, strlen(items));
     return 0;
 }
@@ -100,6 +99,64 @@ int cmd_cls(char** argv) {
     print("Fuck you", 0x00FF0000, 2);
     print("\n", 0x00FFFFFF, 2);
     return 1;
+}
+int run_test(uint8_t test, char** argv) {
+    cmd_clear(argv);
+    switch (test) {
+        case 0: println("You running this says this is OK", 0x0000FF00, 1); return 0;
+        case 1: {
+            println("Running test in 3s (SPACE to speed up)", 0x00FF0000, 1);
+            exitable_sleep(3000, 0x20);
+            bool code = alloc_selftest();
+            alignas(16) static uint8_t heap[1024 * 1024];
+            heap_init(heap, sizeof heap);
+            print("\n", 0x00FFFFFF, 1);
+            return code ? 0 : 1;
+        }
+        case 2: println("Not made yet", 0x00FF0000, 1); return 1;
+        default: println("Could not find test", 0x00FF0000, 1); return 1;
+    }
+}
+
+int cmd_test(char** argv) {
+    print("Success", 0x0000FF00, 1);
+    print("\n", 0x00FFFFFF, 1);
+    uint8_t cy = 0;
+    while (true) {
+        cmd_clear(argv);
+        println("ESC to leave", 0x00FFFFFF, 1);
+        println("UP/DOWN to select", 0x00FFFFFF, 1);
+        println("ENTER to confirm", 0x00FFFFFF, 1);
+        print("> ", 0x00FFFFFF, 1);
+        switch (cy) {
+            case 0: print("DEFAULTTEST", 0x00FFFFFF, 1); break;
+            case 1: print("MEMALLOCTEST", 0x00FFFFFF, 1); break;
+            case 2: print("TEST3", 0x00FFFFFF, 1); break;
+            default: print("ERROR", 0x00FF0000, 1); break;
+        }
+        println(" <", 0x00FFFFFF, 1);
+        print("\n", 0x00FFFFFF, 1);
+        println("Description:", 0x00FFFFFF, 1);
+        switch (cy) {
+            case 0: println("Default keyboard test", 0x00FFFFFF, 1); break;
+            case 1: println("ALLOC.cpp test", 0x00FFFFFF, 1); break;
+            case 2: println("Not made yet", 0x00FF0000, 1); break;
+            default: println("ERROR", 0x00FF0000, 1); break;
+        }
+
+        char chr = wfk();
+        switch (chr) {
+            case 0x0A: return run_test(cy, argv);
+            case KEY_UP: if (cy > 0) cy -= 1; break;
+            case KEY_DOWN: if (cy < 2) cy += 1; break;
+            default: break;
+        }
+        if (chr == '\x1B') {
+            break;
+        }
+    }
+    cmd_clear(argv);
+    return 0;
 }
 int cmd_help(char** argv) {
     println("Help", 0x00FFFFFF, 1);

@@ -1,1 +1,2 @@
 // Load file
+#pragma once

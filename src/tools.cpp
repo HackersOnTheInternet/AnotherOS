@@ -4,6 +4,7 @@
 #include "stdint.h"
 #include "stddef.h"
 #include "in.h"
+#include "keyboard.h"
 // String equal tool thing
 bool streq(const char *a, const char *b) {
     while (*a && *a == *b) { a++; b++; }
@@ -130,24 +131,73 @@ size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
     }
     return count;
 }
-volatile uint64_t system_ticks = 0;
-extern "C" void timer_irq_handler() {
-    system_ticks++;
+static void io_wait() { outb(0x80, 0); }
+
+void pic_remap() {
+    outb(0x20, 0x11); io_wait();
+    outb(0xA0, 0x11); io_wait();
+    outb(0x21, 0x20); io_wait();
+    outb(0xA1, 0x28); io_wait();
+    outb(0x21, 0x04); io_wait();
+    outb(0xA1, 0x02); io_wait();
+    outb(0x21, 0x01); io_wait();
+    outb(0xA1, 0x01); io_wait();
+    outb(0x21, 0xFE);
+    outb(0xA1, 0xFF);
+}
+static volatile uint64_t g_ticks = 0;
+static constexpr uint32_t TIMER_HZ = 1000;
+void pit_init() {
+    uint16_t divisor = 1193182 / TIMER_HZ;
+    outb(0x43, 0x36);
+    outb(0x40, divisor & 0xFF);
+    outb(0x40, divisor >> 8);
+}
+struct __attribute__((packed)) IdtEntry {
+    uint16_t offset_low;
+    uint16_t selector;
+    uint8_t  ist;
+    uint8_t  type_attr;
+    uint16_t offset_mid;
+    uint32_t offset_high;
+    uint32_t zero;
+};
+
+struct __attribute__((packed)) IdtPtr {
+    uint16_t limit;
+    uint64_t base;
+};
+
+static IdtEntry idt[256];
+
+void idt_set_gate(uint8_t vec, void* handler) {
+    uint64_t addr = reinterpret_cast<uint64_t>(handler);
+    uint16_t cs;
+    asm volatile ("mov %%cs, %0" : "=r"(cs));
+    idt[vec].offset_low  = addr & 0xFFFF;
+    idt[vec].selector    = cs;
+    idt[vec].ist         = 0;
+    idt[vec].type_attr   = 0x8E;
+    idt[vec].offset_mid  = (addr >> 16) & 0xFFFF;
+    idt[vec].offset_high = addr >> 32;
+    idt[vec].zero        = 0;
+}
+void idt_load() {
+    IdtPtr ptr { sizeof(idt) - 1, reinterpret_cast<uint64_t>(&idt[0]) };
+    asm volatile ("lidt %0" : : "m"(ptr));
+}
+void timer_tick() { g_ticks = g_ticks + 1; }
+struct InterruptFrame;
+
+__attribute__((interrupt))
+void irq0_handler(InterruptFrame*) {
+    timer_tick();
+    outb(0x20, 0x20);
 }
 void sleep_ms(uint32_t ms) {
-    for (uint32_t i = 0; i < ms; ++i) {
-        uint8_t port61 = inb(0x61);
-        outb(0x61, (port61 & 0xFD) | 0x01);
-        outb(0x43, 0xB0);
-        uint16_t count = 1193;
-        outb(0x42, static_cast<uint8_t>(count & 0xFF));
-        outb(0x42, static_cast<uint8_t>((count >> 8) & 0xFF));
-        port61 = inb(0x61);
-        outb(0x61, port61 & 0xFE);
-        outb(0x61, port61 | 0x01);
-        while ((inb(0x61) & 0x20) == 0) {
-            asm volatile ("pause");
-        }
+    uint64_t target = g_ticks + ms;
+    while (g_ticks < target) {
+        asm volatile ("hlt");
     }
 }
 void sleep_seconds(uint64_t seconds) {
@@ -198,4 +248,19 @@ char* itoa(int64_t value, char* buf, size_t buf_size, int base) {
 template <size_t N>
 char* itoa(int64_t value, char (&buf)[N], int base = 10) {
     return itoa(value, buf, N, base);
+}
+void setup_timer() {
+    pic_remap();
+    idt_set_gate(0x20, reinterpret_cast<void*>(irq0_handler));
+    idt_load();
+    pit_init();
+}
+void exitable_sleep(uint32_t ms, uint8_t chr) {
+    for (uint32_t i = 0; i < ms; i++) {
+        if (getKey() == chr) break;
+        sleep_ms(1);
+    }
+}
+void exitable_sleep(uint32_t ms) {
+    exitable_sleep(ms,0x1B);
 }
