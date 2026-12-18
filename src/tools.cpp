@@ -86,6 +86,12 @@ bool abspath(const char *cwd, const char *path, char *out, uint64_t limit) {
     out[len] = 0;
     return true;
 }
+// argv len
+size_t arglen(char** argv) {
+    size_t len = 0;
+    while (argv[len++]) len++;
+    return len;
+}
 // splitery
 size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
     if (!out_tokens || max_tokens == 0) {

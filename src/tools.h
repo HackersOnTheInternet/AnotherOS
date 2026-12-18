@@ -11,3 +11,4 @@ bool abspath(const char *cwd, const char *path, char *out, uint64_t limit);
 size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens);
 void sleep_ms(uint32_t ms);
 void sleep_seconds(uint64_t seconds);
+size_t arglen(char** argv);

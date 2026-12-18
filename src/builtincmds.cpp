@@ -112,8 +112,23 @@ int cmd_help(char** argv) {
     println("ls - list", 0x00FFFFFF, 1);
     return 0;
 }
+// echo command
+int cmd_echo(char** argv) {
+    size_t len = arglen(argv);
+    len -= 2;
+    char buf[1024];
+    char* result;
+    int i = 1;
+    while (i < len) {
+        char* arg = argv[i];
+        result = concatfixed(buf, 4096, concatfixed(buf, 4096, result, " "), arg);
+    }
+    char* arg = argv[i++];
+    result = concatfixed(buf, 4096, result, arg);
+    println(result, 0x00FFFFFF, 1);
+}
 // define commands here
-constexpr std::array<command, 12> cmdmap {{
+constexpr std::array<command, 13> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -126,6 +141,7 @@ constexpr std::array<command, 12> cmdmap {{
     {.name = "write", .func = cmd_write},
     {.name = "mkdir", .func = cmd_mkdir},
     {.name = "rm", .func = cmd_rm},
+    {.name = "echo", .func = cmd_echo},
 }};
 int run_command(char* cmd) {
     constexpr size_t max = 255;
