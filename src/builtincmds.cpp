@@ -26,9 +26,9 @@ int cmd_ls(char** argv) {
         return 1;
     }
     bool ok = fs_list(full, [](const char *name, uint64_t size, bool isdir) {
-        char result[strlen(name) + 7];
-        const char *dir2 = isdir ? " [Dir]" : "";
-        println(concatfixed(result, strlen(name) + 7, name, dir2), 0x00FFFFFF, 1);
+        char result[strlen(name) + 2];
+        const char *dir2 = isdir ? "/" : "";
+        println(concatfixed(result, strlen(name) + 2, name, dir2), 0x00FFFFFF, 1);
     });
     if (!ok) {
         println("ls: no such directory", 0x00FFFFFF, 1);
