@@ -5,6 +5,7 @@
 #include <array>
 #include "tools.h"
 #include "fs.h"
+#include "logger.h"
 #include "sessionvars.h"
 #include "shell.h"
 struct command {
@@ -81,9 +82,6 @@ int cmd_rm(char** argv) {
     fs_remove(full);
     return 0;
 }
-void echo(char* input) {
-    print(input, 0x00FFFFFF, 1);
-}
 int cmd_write(char** argv) {
     static char full[4096];
     if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
@@ -125,6 +123,7 @@ int cmd_echo(char** argv) {
     char* arg = argv[i++];
     result = concatfixed(buf, 4096, result, arg);
     println(result, 0x00FFFFFF, 1);
+    return 0;
 }
 // define commands here
 constexpr std::array<command, 13> cmdmap {{
@@ -145,8 +144,7 @@ constexpr std::array<command, 13> cmdmap {{
 int run_command(char* cmd) {
     constexpr size_t max = 255;
     char* output[max];
-    if (!cmd) return -2;
-    if (strlen(cmd) < 1) return -2;
+    if (strlen(cmd) < 1) {qlog("<1"); return -2;}
     split(cmd, ' ', output, max);
     for (const auto&[name, func] : cmdmap) {
         if (streq(name,output[0])) {

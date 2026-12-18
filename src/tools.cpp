@@ -22,11 +22,15 @@ void strcpy(char* dest, const char* src, size_t dest_size) {
     dest[i] = '\0';
 }
 // strlen
-size_t strlen(const char* str) {
-    size_t len = 0;
-    while (str++) len++;
+extern "C" std::size_t strlen(const char* str) {
+    if (!str) return 0;
+    std::size_t len = 0;
+    while (str[len] != '\0') {
+        ++len;
+    }
     return len;
 }
+
 // String concat
 
 template <size_t N>
@@ -148,4 +152,50 @@ void sleep_ms(uint32_t ms) {
 }
 void sleep_seconds(uint64_t seconds) {
     sleep_ms(seconds * 1000);
+}
+char* itoa(int64_t value, char* buf, size_t buf_size, int base) {
+    if (buf_size == 0 || base < 2 || base > 16) {
+        return nullptr;
+    }
+    size_t i = 0;
+    bool is_negative = false;
+    uint64_t uval;
+    if (value < 0 && base == 10) {
+        is_negative = true;
+        uval = static_cast<uint64_t>(-(value + 1)) + 1;
+    } else {
+        uval = static_cast<uint64_t>(value);
+    }
+    do {
+        if (i + 1 >= buf_size) {
+            buf[0] = '\0';
+            return nullptr;
+        }
+        uint64_t rem = uval % base;
+        buf[i++] = (rem < 10) ? ('0' + rem) : ('a' + (rem - 10));
+        uval /= base;
+    } while (uval > 0);
+    if (is_negative) {
+        if (i + 1 >= buf_size) {
+            buf[0] = '\0';
+            return nullptr;
+        }
+        buf[i++] = '-';
+    }
+    buf[i] = '\0';
+    size_t start = 0;
+    size_t end = i - 1;
+    while (start < end) {
+        char tmp = buf[start];
+        buf[start] = buf[end];
+        buf[end] = tmp;
+        start++;
+        end--;
+    }
+
+    return buf;
+}
+template <size_t N>
+char* itoa(int64_t value, char (&buf)[N], int base = 10) {
+    return itoa(value, buf, N, base);
 }
