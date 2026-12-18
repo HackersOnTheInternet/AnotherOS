@@ -68,6 +68,20 @@ int cmd_touch(char** argv) {
     fs_create(full);
     return 0;
 }
+int cmd_mkdir(char** argv) {
+    static char full[4096];
+    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
+
+    fs_mkdir(full);
+    return 0;
+}
+int cmd_rm(char** argv) {
+    static char full[4096];
+    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
+
+    fs_remove(full);
+    return 0;
+}
 void echo(char* input) {
     print(input, 0x00FFFFFF, 1);
 }
@@ -99,7 +113,7 @@ int cmd_help(char** argv) {
     return 0;
 }
 // define commands here
-constexpr std::array<command, 10> cmdmap {{
+constexpr std::array<command, 12> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -110,6 +124,8 @@ constexpr std::array<command, 10> cmdmap {{
     {.name = "cat", .func = cmd_cat},
     {.name = "touch", .func = cmd_touch},
     {.name = "write", .func = cmd_write},
+    {.name = "mkdir", .func = cmd_mkdir},
+    {.name = "rm", .func = cmd_rm},
 }};
 int run_command(char* cmd) {
     constexpr size_t max = 255;
