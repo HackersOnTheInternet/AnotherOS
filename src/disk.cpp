@@ -7,7 +7,7 @@
 #include "out.h"
 #include "tools.h"
 static bool test_disk = true;
-static bool format_disk = true; // will only run IF test_disk is true
+static bool format_disk = false; // will only run IF test_disk is true
 static volatile limine_hhdm_request hhdm_req = {
     .id = LIMINE_HHDM_REQUEST_ID, .revision = 0 };
 static volatile limine_executable_address_request addr_req = {

@@ -5,7 +5,7 @@ struct Super {
     uint64_t magic, total;
     Node root;
 };
-static const uint64_t MAGIC = 0x3153464C41, DATA = 4096;
+static const uint64_t MAGIC = 0x3253464C41, DATA = 4096;
 static const uint64_t ROOT = 16;
 static const int MAX_DEPTH = 64;
 static uint64_t total;

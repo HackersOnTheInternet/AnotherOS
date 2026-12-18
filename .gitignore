@@ -2,3 +2,5 @@ limine
 build
 .idea
 cmake-build-debug
+disk
+disk.img
