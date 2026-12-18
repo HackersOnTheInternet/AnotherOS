@@ -50,6 +50,7 @@ void rc(char *cmd) {
     }
 }
 void sksh() {
+    update_leds();
     clear(0x00000000);
     pinit(20, 20);
     while (true) {
