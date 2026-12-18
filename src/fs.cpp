@@ -88,6 +88,12 @@ static bool lookup(const char *p, Node &n, uint64_t &at) {
     }
     return true;
 }
+int64_t fs_size(const char *path) {
+    Node n;
+    uint64_t at;
+    if (!lookup(path, n, at)) return -1;
+    return n.f.meta.type == T_FILE ? (int64_t)n.f.size : (int64_t)(n.f.end - n.f.start);
+}
 static bool add(const char *p, uint32_t type) {
     Node dir, n;
     uint64_t at = ROOT, child;

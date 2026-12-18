@@ -31,3 +31,4 @@ int64_t fs_read(const char *path, uint64_t off, void *buf, uint64_t n);
 bool fs_truncate(const char *path);
 bool fs_remove(const char *path);
 bool fs_list(const char *path, void (*cb)(const char *name, uint64_t size, bool is_dir));
+int64_t fs_size(const char *path);
