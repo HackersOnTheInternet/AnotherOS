@@ -111,18 +111,14 @@ int cmd_help(char** argv) {
 }
 // echo command
 int cmd_echo(char** argv) {
-    size_t len = arglen(argv);
-    len -= 2;
-    char buf[1024];
-    char* result;
+    size_t n = arglen(argv);
     int i = 1;
-    while (i < len) {
-        char* arg = argv[i];
-        result = concatfixed(buf, 4096, concatfixed(buf, 4096, result, " "), arg);
+    while (i < n) {
+        if (i > 1) print(" ", 0x00FFFFFF, 1);
+        print(argv[i], 0x00FFFFFF,1);
+        i++;
     }
-    char* arg = argv[i++];
-    result = concatfixed(buf, 4096, result, arg);
-    println(result, 0x00FFFFFF, 1);
+    print("\n", 0x00FFFFFF, 1);
     return 0;
 }
 // define commands here
