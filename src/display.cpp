@@ -22,6 +22,16 @@ void plot_pixel(uint64_t x, uint64_t y, uint32_t col) {
     auto *row = reinterpret_cast<volatile uint32_t *>(reinterpret_cast<volatile uint8_t *>(fb->address) + y * fb->pitch);
     row[x] = col;
 }
+uint64_t get_height() {
+	if (fbr.response == nullptr || fbr.response->framebuffer_count == 0) { return -1; }
+	auto *fb = fbr.response->framebuffers[0];
+	return fb->height;
+}
+uint64_t get_width() {
+	if (fbr.response == nullptr || fbr.response->framebuffer_count == 0) { return -1; }
+	auto *fb = fbr.response->framebuffers[0];
+	return fb->width;
+}
 // DRAW LOOP
 void write_char(uint64_t x, uint64_t y, const uint8_t character[8], uint32_t color, uint64_t scale) {
 	for (uint64_t row = 0; row < 8; ++row) {

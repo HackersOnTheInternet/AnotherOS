@@ -11,6 +11,7 @@
 #include "keyboard.h"
 #include "alloc.h"
 #include "alloc_test.h"
+#include "sound.h"
 struct command {
     const char* name;
     int (*func)(char*[255]);
@@ -18,78 +19,91 @@ struct command {
 // write commands here
 // argv is an array
 int cmd_ls(char** argv) {
-    static char full[4096];
+    static char *full[4096];
     const char *path = argv[1] ? argv[1] : ".";
-    if (!abspath(cwd, path, full, sizeof full)) {
+    if (!abspath(cwd, path, full)) {
         println("ls: path too long", 0x00FFFFFF, 2);
+        kfree(full);
         return 1;
     }
-    bool ok = fs_list(full, [](const char *name, uint64_t size, bool isdir) {
-        char result[strlen(name) + 2];
+    bool ok = fs_list(*full, [](const char *name, uint64_t size, bool isdir) {
         const char *dir2 = isdir ? "/" : "";
-        println(concatfixed(result, strlen(name) + 2, name, dir2), 0x00FFFFFF, 1);
+        char *r = concat(name, dir2);
+        println(r, 0x00FFFFFF, 1);
+        kfree(r);
     });
     if (!ok) {
         println("ls: no such directory", 0x00FFFFFF, 1);
+        kfree(full);
         return 3;
     }
+    kfree(full);
     return 0;
 }
-int cmd_cd(char** argv) {
-    static char next[4096];
-    if (!abspath(cwd, argv[1], next, sizeof next)) return 2;          // too long
-    if (!fs_list(next, [](const char *, uint64_t, bool) {})) return 3; // not a directory
-    for (int i = 0; ; i++) {
-        cwd[i] = next[i];
-        if (!next[i]) return 0;
+int cmd_cd(char **argv) {
+    if (!argv[1]) return 2;
+    char *next;
+    if (!abspath(cwd, argv[1], &next)) return 2;
+    if (!fs_list(next, [](const char *, uint64_t, bool) {})) {
+        kfree(next);
+        return 3;
     }
+    size_t len = 0;
+    while (next[len]) len++;
+    if (len + 1 > sizeof(cwd)) {
+        kfree(next);
+        return 2;
+    }
+    for (size_t i = 0; i <= len; i++) cwd[i] = next[i];
+    kfree(next);
+    return 0;
 }
 int cmd_cat(char** argv) {
-    static char full[4096];
-    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
-
+    static char *full[4096];
+    if (!abspath(cwd, argv[1], full)) {kfree(full); return 2;}
     char buf[129];
     uint64_t off = 0;
     for (;;) {
-        int64_t n = fs_read(full, off, buf, 128);
+        int64_t n = fs_read(*full, off, buf, 128);
         if (n < 0) { println("read failed", 0x00FF0000, 1); return 1; }
         if (n == 0) break;
         buf[n] = 0;
         println(buf, 0x00FFFFFF, 1);
         off += n;
     }
+    kfree(full);
     return 0;
 }
 int cmd_touch(char** argv) {
-    static char full[4096];
-    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
-
-    fs_create(full);
+    static char *full[4096];
+    if (!abspath(cwd, argv[1], full)) return 2;
+    fs_create(*full);
+    kfree(full);
     return 0;
 }
 int cmd_mkdir(char** argv) {
-    static char full[4096];
-    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
-
-    fs_mkdir(full);
+    static char *full[4096];
+    if (!abspath(cwd, argv[1], full)) return 2;
+    fs_mkdir(*full);
+    kfree(full);
     return 0;
 }
 int cmd_rm(char** argv) {
-    static char full[4096];
-    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
-
-    fs_remove(full);
+    static char *full[4096];
+    if (!abspath(cwd, argv[1], full)) return 2;
+    fs_remove(*full);
+    kfree(full);
     return 0;
 }
 int cmd_write(char** argv) {
-    static char full[4096];
-    if (!abspath(cwd, argv[1], full, sizeof full)) return 2;
+    static char *full[4096];
+    if (!abspath(cwd, argv[1], full)) return 2;
     print(">>> ", 0x00FFFFFF, 1);
     const char *items = scp();
-    fs_write(full, 0, items, strlen(items));
+    fs_write(*full, 0, items, strlen(items));
+    kfree(full);
     return 0;
 }
-
 int cmd_clear(char** argv) {
     clear(0x00000000);
     set_cur(20,20);
@@ -99,6 +113,14 @@ int cmd_cls(char** argv) {
     print("Fuck you", 0x00FF0000, 2);
     print("\n", 0x00FFFFFF, 2);
     return 1;
+}
+void set_full_color(const uint32_t color) {
+    for (uint64_t w = 0; w < get_width(); w++) {
+        for (uint64_t h = 0; h < get_height(); h++) {
+            plot_pixel(w,h, color);
+        }
+    }
+    set_cur(20,20);
 }
 int run_test(uint8_t test, char** argv) {
     cmd_clear(argv);
@@ -113,7 +135,45 @@ int run_test(uint8_t test, char** argv) {
             print("\n", 0x00FFFFFF, 1);
             return code ? 0 : 1;
         }
-        case 2: println("Not made yet", 0x00FF0000, 1); return 1;
+        case 2: {
+            cmd_clear(argv);
+            print("#000000");
+            sleep_seconds(1);
+            set_full_color(0x00FF0000);
+            print("#ff0000");
+            sleep_seconds(1);
+            set_full_color(0x00FFFF00);
+            print("#ffff00");
+            sleep_seconds(1);
+            set_full_color(0x0000FF00);
+            print("#00ff00");
+            sleep_seconds(1);
+            set_full_color(0x0000FFFF);
+            print("#00ffff");
+            sleep_seconds(1);
+            set_full_color(0x000000FF);
+            print("#0000ff");
+            sleep_seconds(1);
+            set_full_color(0x00FF00FF);
+            print("#ff00ff");
+            sleep_seconds(1);
+            set_full_color(0x00FFFFFF);
+            print("#ffffff");
+            uint32_t col = 0;
+            for (uint8_t t = 0; t < 100; t++) {
+                col += 0x0A;
+                set_full_color(col);
+                print("rainbow ");
+                char* l = itoa(col, 16);
+                print(l);
+                kfree(l);
+                sleep_ms(10);
+            }
+            sleep_ms(900);
+            beep(700, 100);
+            cmd_clear(argv);
+            return 0;
+        }
         default: println("Could not find test", 0x00FF0000, 1); return 1;
     }
 }
@@ -131,7 +191,7 @@ int cmd_test(char** argv) {
         switch (cy) {
             case 0: print("DEFAULTTEST", 0x00FFFFFF, 1); break;
             case 1: print("MEMALLOCTEST", 0x00FFFFFF, 1); break;
-            case 2: print("TEST3", 0x00FFFFFF, 1); break;
+            case 2: print("COLORTEST", 0x00FFFFFF, 1); break;
             default: print("ERROR", 0x00FF0000, 1); break;
         }
         println(" <", 0x00FFFFFF, 1);
@@ -140,15 +200,15 @@ int cmd_test(char** argv) {
         switch (cy) {
             case 0: println("Default keyboard test", 0x00FFFFFF, 1); break;
             case 1: println("ALLOC.cpp test", 0x00FFFFFF, 1); break;
-            case 2: println("Not made yet", 0x00FF0000, 1); break;
+            case 2: println("Tests color", 0x00FFFFFF, 1); break;
             default: println("ERROR", 0x00FF0000, 1); break;
         }
 
         char chr = wfk();
         switch (chr) {
             case 0x0A: return run_test(cy, argv);
-            case KEY_UP: if (cy > 0) cy -= 1; break;
-            case KEY_DOWN: if (cy < 2) cy += 1; break;
+            case KEY_UP: if (cy > 0) cy -= 1; else cy = 2; break;
+            case KEY_DOWN: if (cy < 2) cy += 1; else cy = 0; break;
             default: break;
         }
         if (chr == '\x1B') {
@@ -169,7 +229,7 @@ int cmd_help(char** argv) {
 // echo command
 int cmd_echo(char** argv) {
     size_t n = arglen(argv);
-    int i = 1;
+    size_t i = 1;
     while (i < n) {
         if (i > 1) print(" ", 0x00FFFFFF, 1);
         print(argv[i], 0x00FFFFFF,1);
@@ -195,15 +255,15 @@ constexpr std::array<command, 13> cmdmap {{
     {.name = "echo", .func = cmd_echo},
 }};
 int run_command(char* cmd) {
-    constexpr size_t max = 255;
-    char* output[max];
+    size_t tkn;
     if (strlen(cmd) < 1) {qlog("<1"); return -2;}
-    split(cmd, ' ', output, max);
+    char **output = split(cmd, ' ', &tkn);
     for (const auto&[name, func] : cmdmap) {
         if (streq(name,output[0])) {
             return func(output);
         }
     }
+    kfree(output);
     // make like sbin check here
     return -1;
 }

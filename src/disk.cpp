@@ -60,7 +60,7 @@ void disk_test() {
             if (format_disk) {
                 print(" [FORMATTING DISK] ", 0x00FFFFFF, 1);
                 qlog("fmnt\n");
-                sleep_seconds(2);
+                exitable_sleep(2000);
                 if (!fs_format(64ull * 1024 * 1024)) return; // erases your disk
             }
         } else {

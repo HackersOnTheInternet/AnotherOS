@@ -1,4 +1,5 @@
 // Yay shell >:) !!!!
+#include "alloc.h"
 #include "keyboard.h"
 #include "out.h"
 #include "display.h"
@@ -54,9 +55,9 @@ void sksh() {
     clear(0x00000000);
     pinit(20, 20);
     while (true) {
-        char result[25 + strlen(cwd)];
-        char* prompt = concatfixed(result, strlen(cwd) + 25, concatfixed(result, strlen(cwd) + 25, "[KERNEL@UNKNOWN ", cwd), " ] ");
+        char* prompt = concat_all("[KERNEL@UNKNOWN ", cwd, " ] ");
         print(prompt, 0x00FFFFFF, 1);
+        kfree(prompt);
         char *cmd = scp();
         if (streq(cmd, "exit")) {
             break;

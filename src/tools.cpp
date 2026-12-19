@@ -1,5 +1,6 @@
 // Jus some tools :/
 #include "tools.h"
+#include "alloc.h"
 #include "logger.h"
 #include "stdint.h"
 #include "stddef.h"
@@ -10,17 +11,15 @@ bool streq(const char *a, const char *b) {
     while (*a && *a == *b) { a++; b++; }
     return *a == *b;
 }
-// strcpy
-void strcpy(char* dest, const char* src, size_t dest_size) {
-    if (!dest || !src || dest_size == 0) {
-        return;
-    }
-    size_t i = 0;
-    while (i < dest_size - 1 && src[i] != '\0') {
-        dest[i] = src[i];
-        ++i;
-    }
-    dest[i] = '\0';
+// strdup
+char *strdup(const char *src) {
+    if (!src) return nullptr;
+    size_t len = 0;
+    while (src[len]) len++;
+    char *out = static_cast<char *>(kmalloc(len + 1));
+    if (!out) return nullptr;
+    for (size_t i = 0; i <= len; i++) out[i] = src[i];
+    return out;
 }
 // strlen
 extern "C" std::size_t strlen(const char* str) {
@@ -32,63 +31,68 @@ extern "C" std::size_t strlen(const char* str) {
     return len;
 }
 
-// String concat
+// String concats
+char *concat_n(size_t count, const char *const *parts) {
+    size_t total = 0;
+    for (size_t i = 0; i < count; i++) {
+        if (!parts[i]) continue;
+        for (const char *p = parts[i]; *p; p++) total++;
+    }
+    char *out = static_cast<char *>(kmalloc(total + 1));
+    if (!out) return nullptr;
+    char *dst = out;
+    for (size_t i = 0; i < count; i++) {
+        if (!parts[i]) continue;
+        for (const char *p = parts[i]; *p; p++) *dst++ = *p;
+    }
+    *dst = '\0';
+    return out;
+}
+char *concat(const char *a, const char *b) {
+    if (!a) a = "";
+    if (!b) b = "";
 
-template <size_t N>
-char* concat(char (&out)[N], const char* from, const char* add) {
-    if constexpr (N == 0) return out;
-    size_t i = 0;
-    while (from[i] != '\0' && i < N - 1) {
-        out[i] = from[i];
-        ++i;
-    }
-    size_t j = 0;
-    while (add[j] != '\0' && i < N - 1) {
-        out[i] = add[j];
-        ++i;
-        ++j;
-    }
-    out[i] = '\0';
+    size_t la = 0, lb = 0;
+    while (a[la]) la++;
+    while (b[lb]) lb++;
+
+    char *out = static_cast<char *>(kmalloc(la + lb + 1));
+    if (!out) return nullptr;
+
+    for (size_t i = 0; i < la; i++) out[i] = a[i];
+    for (size_t i = 0; i < lb; i++) out[la + i] = b[i];
+    out[la + lb] = '\0';
     return out;
 }
-char* concatfixed(char* out, size_t out_size, const char* from, const char* add) {
-    if (out_size == 0) return out;
-    size_t i = 0;
-    while (from[i] != '\0' && i < out_size - 1) {
-        out[i] = from[i];
-        ++i;
-    }
-    size_t j = 0;
-    while (add[j] != '\0' && i < out_size - 1) {
-        out[i] = add[j];
-        ++i;
-        ++j;
-    }
-    out[i] = '\0';
-    return out;
-}
-bool abspath(const char *cwd, const char *path, char *out, uint64_t limit) {
-    if (limit < 2) return false;
-    uint64_t len = 0;
+
+bool abspath(const char *cwd, const char *path, char **out_path) {
+    if (!out_path) return false;
+    *out_path = nullptr;
+    if (!path) return false;
+    if (!cwd) cwd = "/";
+    size_t cap = strlen(cwd) + strlen(path) + 3;
+    char *out = static_cast<char *>(kmalloc(cap));
+    if (!out) return false;
+    size_t len = 0;
     const char *src[2] = { *path == '/' ? "" : cwd, path };
     for (int s = 0; s < 2; s++) {
         const char *p = src[s];
         while (*p) {
             while (*p == '/') p++;
-            uint64_t n = 0;
+            size_t n = 0;
             while (p[n] && p[n] != '/') n++;
             if (n == 2 && p[0] == '.' && p[1] == '.') {
                 while (len && out[--len] != '/') {}
             } else if (n && !(n == 1 && p[0] == '.')) {
-                if (n + 2 > limit - len) return false;
                 out[len++] = '/';
-                for (uint64_t i = 0; i < n; i++) out[len++] = p[i];
+                for (size_t i = 0; i < n; i++) out[len++] = p[i];
             }
             p += n;
         }
     }
     if (!len) out[len++] = '/';
-    out[len] = 0;
+    out[len] = '\0';
+    *out_path = out;
     return true;
 }
 // argv len
@@ -98,41 +102,34 @@ size_t arglen(char** argv) {
     return len;
 }
 // splitery
-size_t split(char* str, char delimiter, char** out_tokens, size_t max_tokens) {
-    if (!out_tokens || max_tokens == 0) {
-        return 0;
+char **split(const char *str, char delimiter, size_t *out_count) {
+    if (out_count) *out_count = 0;
+    if (!str) return nullptr;
+    size_t count = 0, chars = 0;
+    for (const char *p = str; *p; ) {
+        while (*p == delimiter) p++;
+        if (!*p) break;
+        count++;
+        while (*p && *p != delimiter) { p++; chars++; }
+        chars++;
     }
-    for (size_t i = 0; i < max_tokens; ++i) {
-        out_tokens[i] = nullptr;
+    size_t ptr_bytes = (count + 1) * sizeof(char *);
+    char **tokens = static_cast<char **>(kmalloc(ptr_bytes + chars));
+    if (!tokens) return nullptr;
+    char *data = reinterpret_cast<char *>(tokens) + ptr_bytes;
+    size_t n = 0;
+    for (const char *p = str; *p; ) {
+        while (*p == delimiter) p++;
+        if (!*p) break;
+        tokens[n++] = data;
+        while (*p && *p != delimiter) *data++ = *p++;
+        *data++ = '\0';
     }
-    if (!str) {
-        return 0;
-    }
-    if (str[0] == '\n') return 0;
-    if (str[0] == '\0') return 0;
-    size_t count = 0;
-    char* current = str;
-    while (*current != '\0' && count < max_tokens - 1) {
-        while (*current == delimiter) {
-            ++current;
-        }
-        if (*current == '\0') {
-            qlog("null");
-            break;
-        }
-        out_tokens[count++] = current;
-        while (*current != '\0' && *current != delimiter) {
-            ++current;
-        }
-        if (*current == delimiter) {
-            *current = '\0';
-            ++current;
-        }
-    }
-    return count;
+    tokens[n] = nullptr;
+    if (out_count) *out_count = count;
+    return tokens;
 }
 static void io_wait() { outb(0x80, 0); }
-
 void pic_remap() {
     outb(0x20, 0x11); io_wait();
     outb(0xA0, 0x11); io_wait();
@@ -162,14 +159,11 @@ struct __attribute__((packed)) IdtEntry {
     uint32_t offset_high;
     uint32_t zero;
 };
-
 struct __attribute__((packed)) IdtPtr {
     uint16_t limit;
     uint64_t base;
 };
-
 static IdtEntry idt[256];
-
 void idt_set_gate(uint8_t vec, void* handler) {
     uint64_t addr = reinterpret_cast<uint64_t>(handler);
     uint16_t cs;
@@ -203,51 +197,34 @@ void sleep_ms(uint32_t ms) {
 void sleep_seconds(uint64_t seconds) {
     sleep_ms(seconds * 1000);
 }
-char* itoa(int64_t value, char* buf, size_t buf_size, int base) {
-    if (buf_size == 0 || base < 2 || base > 16) {
-        return nullptr;
-    }
-    size_t i = 0;
-    bool is_negative = false;
+char *itoa(int64_t value, int base) {
+    if (base < 2 || base > 16) return nullptr;
+    char tmp[66];
+    char *p = tmp + sizeof(tmp);
+    *--p = '\0';
+    bool negative = false;
     uint64_t uval;
     if (value < 0 && base == 10) {
-        is_negative = true;
+        negative = true;
         uval = static_cast<uint64_t>(-(value + 1)) + 1;
     } else {
         uval = static_cast<uint64_t>(value);
     }
     do {
-        if (i + 1 >= buf_size) {
-            buf[0] = '\0';
-            return nullptr;
-        }
         uint64_t rem = uval % base;
-        buf[i++] = (rem < 10) ? ('0' + rem) : ('a' + (rem - 10));
+        *--p = (rem < 10) ? ('0' + rem) : ('a' + (rem - 10));
         uval /= base;
     } while (uval > 0);
-    if (is_negative) {
-        if (i + 1 >= buf_size) {
-            buf[0] = '\0';
-            return nullptr;
-        }
-        buf[i++] = '-';
-    }
-    buf[i] = '\0';
-    size_t start = 0;
-    size_t end = i - 1;
-    while (start < end) {
-        char tmp = buf[start];
-        buf[start] = buf[end];
-        buf[end] = tmp;
-        start++;
-        end--;
-    }
+    if (negative) *--p = '-';
+    size_t len = (tmp + sizeof(tmp)) - p;
+    char *out = static_cast<char *>(kmalloc(len));
+    if (!out) return nullptr;
 
-    return buf;
+    for (size_t i = 0; i < len; i++) out[i] = p[i];
+    return out;
 }
-template <size_t N>
-char* itoa(int64_t value, char (&buf)[N], int base = 10) {
-    return itoa(value, buf, N, base);
+char *itoa(int64_t value) {
+    return itoa(value, 10);
 }
 void setup_timer() {
     pic_remap();
