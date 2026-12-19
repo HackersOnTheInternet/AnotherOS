@@ -23,21 +23,21 @@ int cmd_ls(char** argv) {
     const char *path = argv[1] ? argv[1] : ".";
     if (!abspath(cwd, path, full)) {
         println("ls: path too long", 0x00FFFFFF, 2);
-        kfree(full);
+        kree(full);
         return 1;
     }
     bool ok = fs_list(*full, [](const char *name, uint64_t size, bool isdir) {
         const char *dir2 = isdir ? "/" : "";
         char *r = concat(name, dir2);
         println(r, 0x00FFFFFF, 1);
-        kfree(r);
+        kree(r);
     });
     if (!ok) {
         println("ls: no such directory", 0x00FFFFFF, 1);
-        kfree(full);
+        kree(full);
         return 3;
     }
-    kfree(full);
+    kree(full);
     return 0;
 }
 int cmd_cd(char **argv) {
@@ -45,22 +45,22 @@ int cmd_cd(char **argv) {
     char *next;
     if (!abspath(cwd, argv[1], &next)) return 2;
     if (!fs_list(next, [](const char *, uint64_t, bool) {})) {
-        kfree(next);
+        kree(next);
         return 3;
     }
     size_t len = 0;
     while (next[len]) len++;
     if (len + 1 > sizeof(cwd)) {
-        kfree(next);
+        kree(next);
         return 2;
     }
     for (size_t i = 0; i <= len; i++) cwd[i] = next[i];
-    kfree(next);
+    kree(next);
     return 0;
 }
 int cmd_cat(char** argv) {
     static char *full[4096];
-    if (!abspath(cwd, argv[1], full)) {kfree(full); return 2;}
+    if (!abspath(cwd, argv[1], full)) {kree(full); return 2;}
     char buf[129];
     uint64_t off = 0;
     for (;;) {
@@ -71,28 +71,28 @@ int cmd_cat(char** argv) {
         println(buf, 0x00FFFFFF, 1);
         off += n;
     }
-    kfree(full);
+    kree(full);
     return 0;
 }
 int cmd_touch(char** argv) {
     static char *full[4096];
     if (!abspath(cwd, argv[1], full)) return 2;
     fs_create(*full);
-    kfree(full);
+    kree(full);
     return 0;
 }
 int cmd_mkdir(char** argv) {
     static char *full[4096];
     if (!abspath(cwd, argv[1], full)) return 2;
     fs_mkdir(*full);
-    kfree(full);
+    kree(full);
     return 0;
 }
 int cmd_rm(char** argv) {
     static char *full[4096];
     if (!abspath(cwd, argv[1], full)) return 2;
     fs_remove(*full);
-    kfree(full);
+    kree(full);
     return 0;
 }
 int cmd_write(char** argv) {
@@ -101,7 +101,7 @@ int cmd_write(char** argv) {
     print(">>> ", 0x00FFFFFF, 1);
     const char *items = scp();
     fs_write(*full, 0, items, strlen(items));
-    kfree(full);
+    kree(full);
     return 0;
 }
 int cmd_clear(char** argv) {
@@ -166,7 +166,7 @@ int run_test(uint8_t test, char** argv) {
                 print("rainbow ");
                 char* l = itoa(col, 16);
                 print(l);
-                kfree(l);
+                kree(l);
                 sleep_ms(10);
             }
             sleep_ms(900);
@@ -263,7 +263,7 @@ int run_command(char* cmd) {
             return func(output);
         }
     }
-    kfree(output);
+    kree(output);
     // make like sbin check here
     return -1;
 }

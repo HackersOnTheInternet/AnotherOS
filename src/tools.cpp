@@ -16,7 +16,7 @@ char *strdup(const char *src) {
     if (!src) return nullptr;
     size_t len = 0;
     while (src[len]) len++;
-    char *out = static_cast<char *>(kmalloc(len + 1));
+    char *out = static_cast<char *>(kalloc(len + 1));
     if (!out) return nullptr;
     for (size_t i = 0; i <= len; i++) out[i] = src[i];
     return out;
@@ -38,7 +38,7 @@ char *concat_n(size_t count, const char *const *parts) {
         if (!parts[i]) continue;
         for (const char *p = parts[i]; *p; p++) total++;
     }
-    char *out = static_cast<char *>(kmalloc(total + 1));
+    char *out = static_cast<char *>(kalloc(total + 1));
     if (!out) return nullptr;
     char *dst = out;
     for (size_t i = 0; i < count; i++) {
@@ -56,7 +56,7 @@ char *concat(const char *a, const char *b) {
     while (a[la]) la++;
     while (b[lb]) lb++;
 
-    char *out = static_cast<char *>(kmalloc(la + lb + 1));
+    char *out = static_cast<char *>(kalloc(la + lb + 1));
     if (!out) return nullptr;
 
     for (size_t i = 0; i < la; i++) out[i] = a[i];
@@ -71,7 +71,7 @@ bool abspath(const char *cwd, const char *path, char **out_path) {
     if (!path) return false;
     if (!cwd) cwd = "/";
     size_t cap = strlen(cwd) + strlen(path) + 3;
-    char *out = static_cast<char *>(kmalloc(cap));
+    char *out = static_cast<char *>(kalloc(cap));
     if (!out) return false;
     size_t len = 0;
     const char *src[2] = { *path == '/' ? "" : cwd, path };
@@ -114,7 +114,7 @@ char **split(const char *str, char delimiter, size_t *out_count) {
         chars++;
     }
     size_t ptr_bytes = (count + 1) * sizeof(char *);
-    char **tokens = static_cast<char **>(kmalloc(ptr_bytes + chars));
+    char **tokens = static_cast<char **>(kalloc(ptr_bytes + chars));
     if (!tokens) return nullptr;
     char *data = reinterpret_cast<char *>(tokens) + ptr_bytes;
     size_t n = 0;
@@ -217,7 +217,7 @@ char *itoa(int64_t value, int base) {
     } while (uval > 0);
     if (negative) *--p = '-';
     size_t len = (tmp + sizeof(tmp)) - p;
-    char *out = static_cast<char *>(kmalloc(len));
+    char *out = static_cast<char *>(kalloc(len));
     if (!out) return nullptr;
 
     for (size_t i = 0; i < len; i++) out[i] = p[i];

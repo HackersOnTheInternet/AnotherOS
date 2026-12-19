@@ -57,7 +57,7 @@ void sksh() {
     while (true) {
         char* prompt = concat_all("[KERNEL@UNKNOWN ", cwd, " ] ");
         print(prompt, 0x00FFFFFF, 1);
-        kfree(prompt);
+        kree(prompt);
         char *cmd = scp();
         if (streq(cmd, "exit")) {
             break;
