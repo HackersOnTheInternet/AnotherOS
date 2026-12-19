@@ -7,7 +7,7 @@ struct alignas(16) Block {
     Block *next;
 };
 void heap_init(void *base, size_t size);
-void *kmalloc(size_t size);
-void  kfree(void *ptr);
+void *kalloc(size_t size);
+void  kree(void *ptr);
 void *kcalloc(size_t n, size_t size);
 void *krealloc(void *ptr, size_t size);

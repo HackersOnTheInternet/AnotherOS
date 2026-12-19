@@ -33,7 +33,7 @@ static void split(Block *b, size_t size) {
     b->size = size;
     b->next = rest;
 }
-void *kmalloc(size_t size) {
+void *kalloc(size_t size) {
     if (size == 0) return nullptr;
     size = align_up(size);
     if (size < MIN_PAYLOAD) size = MIN_PAYLOAD;
@@ -56,7 +56,7 @@ static void coalesce() {
         }
     }
 }
-void kfree(void *ptr) {
+void kree(void *ptr) {
     if (!ptr) return;
     Block *b = static_cast<Block *>(ptr) - 1;
     b->free = true;
@@ -65,26 +65,26 @@ void kfree(void *ptr) {
 void *kcalloc(size_t n, size_t size) {
     if (size && n > SIZE_MAX / size) return nullptr;
     size_t total = n * size;
-    void *p = kmalloc(total);
+    void *p = kalloc(total);
     if (p) k_memset(p, 0, total);
     return p;
 }
 void *krealloc(void *ptr, size_t size) {
-    if (!ptr) return kmalloc(size);
-    if (size == 0) { kfree(ptr); return nullptr; }
+    if (!ptr) return kalloc(size);
+    if (size == 0) { kree(ptr); return nullptr; }
 
     Block *b = static_cast<Block *>(ptr) - 1;
     if (b->size >= size) return ptr;
 
-    void *n = kmalloc(size);
+    void *n = kalloc(size);
     if (!n) return nullptr;
     k_memcpy(n, ptr, b->size);
-    kfree(ptr);
+    kree(ptr);
     return n;
 }
-void *operator new(size_t n)            { return kmalloc(n); }
-void *operator new[](size_t n)          { return kmalloc(n); }
-void  operator delete(void *p) noexcept { kfree(p); }
-void  operator delete[](void *p) noexcept { kfree(p); }
-void  operator delete(void *p, size_t) noexcept   { kfree(p); }
-void  operator delete[](void *p, size_t) noexcept { kfree(p); }
+void *operator new(size_t n)            { return kalloc(n); }
+void *operator new[](size_t n)          { return kalloc(n); }
+void  operator delete(void *p) noexcept { kree(p); }
+void  operator delete[](void *p) noexcept { kree(p); }
+void  operator delete(void *p, size_t) noexcept   { kree(p); }
+void  operator delete[](void *p, size_t) noexcept { kree(p); }
