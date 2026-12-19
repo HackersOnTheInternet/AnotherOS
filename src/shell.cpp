@@ -31,6 +31,9 @@ char *scp() {
             }
             continue;
         }
+        if (ts == KEY_UP || ts == KEY_DOWN || ts == KEY_LEFT || ts == KEY_RIGHT || ts == 0x1B) {
+            continue;
+        }
         if (tkp < sizeof(inpd) - 1) { inpd[tkp++] = ts; char s[2] = { ts, 0 }; print(s, 0x00FFFFFF, 1); }
 
     }
