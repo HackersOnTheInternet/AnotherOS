@@ -12,6 +12,7 @@
 #include "alloc.h"
 #include "alloc_test.h"
 #include "sound.h"
+#include "run_sh_script.h"
 struct command {
     const char* name;
     int (*func)(char*[255]);
@@ -114,6 +115,7 @@ int cmd_cls(char** argv) {
     print("\n", 0x00FFFFFF, 2);
     return 1;
 }
+
 void set_full_color(const uint32_t color) {
     for (uint64_t w = 0; w < get_width(); w++) {
         for (uint64_t h = 0; h < get_height(); h++) {
