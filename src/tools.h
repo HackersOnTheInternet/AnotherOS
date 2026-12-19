@@ -27,3 +27,5 @@ void idt_set_gate(uint8_t vec, void* handler);
 void idt_load();
 void setup_timer();
 char *itoa(int64_t value);
+bool parse_int(const char *s, int base, int64_t *out);
+bool parse_int(const char *s, int64_t *out);

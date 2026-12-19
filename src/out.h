@@ -18,3 +18,6 @@ void println(const char *s);
 void set_cur(uint64_t x, uint64_t y);
 // get_cur_val decl
 Cursor get_cur_val();
+void enable_capture();
+void disable_capture();
+char *get_capture();

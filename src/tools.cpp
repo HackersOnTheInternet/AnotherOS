@@ -147,6 +147,38 @@ char **split(const char *str, char delimiter, size_t *out_count) {
     if (out_count) *out_count = count;
     return tokens;
 }
+bool parse_int(const char *s, int base, int64_t *out) {
+    if (!s || !out || base < 2 || base > 16) return false;
+    bool negative = false;
+    if (*s == '-') { negative = true; s++; }
+    else if (*s == '+') { s++; }
+    if (base == 16 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) s += 2;
+    if (!*s) return false;
+    uint64_t val = 0;
+    for (; *s; s++) {
+        int d;
+        if (*s >= '0' && *s <= '9')      d = *s - '0';
+        else if (*s >= 'a' && *s <= 'f') d = *s - 'a' + 10;
+        else if (*s >= 'A' && *s <= 'F') d = *s - 'A' + 10;
+        else return false;
+        if (d >= base) return false;
+        if (val > (UINT64_MAX - d) / base) return false;
+        val = val * base + d;
+    }
+    if (negative) {
+        if (val > (uint64_t)INT64_MAX + 1) return false;
+        *out = (int64_t)(0 - val);
+    } else if (base == 10) {
+        if (val > (uint64_t)INT64_MAX) return false;
+        *out = (int64_t)val;
+    } else {
+        *out = (int64_t)val;
+    }
+    return true;
+}
+bool parse_int(const char *s, int64_t *out) {
+    return parse_int(s, 10, out);
+}
 static void io_wait() { outb(0x80, 0); }
 void pic_remap() {
     outb(0x20, 0x11); io_wait();

@@ -3,10 +3,16 @@
 #include "display.h"
 #include <stddef.h>
 #include <stdint.h>
+
+#include "alloc.h"
+#include "logger.h"
+#include "tools.h"
 // INIT :O
 static uint64_t bx = 0;
 static uint64_t by = 0;
 static Cursor cur;
+static bool capture = false;
+static char *captured = strdup("");
 // print init func
 void pinit(uint64_t x, uint64_t y) {
     bx = x;
@@ -25,6 +31,20 @@ void set_cur(uint64_t x, uint64_t y) {
     cur.y = y;
 }
 // PRINT >:)!1!!
+void enable_capture() {
+    capture = true;
+}
+void disable_capture() {
+    capture = false;
+}
+char *get_capture() {
+    char *fresh = strdup("");
+    if (!fresh) return nullptr;
+    char *s = captured;
+    captured = fresh;
+    return s;
+}
+
 void print(const char *s, uint32_t color, uint64_t scale) {
     if (!s) return;
     if (s[0] == '\n' && s[1] == '\0') {
@@ -36,7 +56,15 @@ void print(const char *s, uint32_t color, uint64_t scale) {
     while (s[len]) {
         len++;
     }
-    write(cur.x, cur.y, s, color, scale);
+    if (capture) {
+        char *l = concat_all(captured, s, "\n");
+        if (l) { kree(captured); captured = l; }
+        char *c2 = concat_all("captured ", l, "\n");
+        qlog(c2);
+        kree(c2);
+    } else {
+        write(cur.x, cur.y, s, color, scale);
+    }
     cur.x += (len * 8) * scale;
 }
 void println(const char *s, uint32_t color, uint64_t scale) {

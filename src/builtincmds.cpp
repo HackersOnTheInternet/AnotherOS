@@ -5,12 +5,12 @@
 #include <array>
 #include "tools.h"
 #include "fs.h"
-#include "logger.h"
 #include "sessionvars.h"
 #include "shell.h"
 #include "keyboard.h"
 #include "alloc.h"
 #include "alloc_test.h"
+#include "logger.h"
 #include "sound.h"
 #include "run_sh_script.h"
 struct command {
@@ -59,18 +59,39 @@ int cmd_cd(char **argv) {
     kree(next);
     return 0;
 }
-int cmd_cat(char** argv) {
-    static char *full[4096];
-    if (!abspath(cwd, argv[1], full)) {kree(full); return 2;}
+int cmd_cat(char **argv) {
+    if (!argv[1]) return 2;
+
+    char *full;
+    if (!abspath(cwd, argv[1], &full)) return 2;
+
     char buf[129];
     uint64_t off = 0;
     for (;;) {
-        int64_t n = fs_read(*full, off, buf, 128);
-        if (n < 0) { println("read failed", 0x00FF0000, 1); return 1; }
+        int64_t n = fs_read(full, off, buf, 128);
+        if (n < 0) {
+            println("read failed", 0x00FF0000, 1);
+            kree(full);
+            return 1;
+        }
         if (n == 0) break;
-        buf[n] = 0;
-        println(buf, 0x00FFFFFF, 1);
-        off += n;
+        buf[n] = '\0';
+        off += (uint64_t)n;
+        char *p = buf;
+        while (*p) {
+            if (*p == '\n') {
+                print("\n", 0x00FFFFFF, 1);
+                p++;
+                continue;
+            }
+            char *e = p;
+            while (*e && *e != '\n') e++;
+            char saved = *e;
+            *e = '\0';
+            print(p, 0x00FFFFFF, 1);
+            *e = saved;
+            p = e;
+        }
     }
     kree(full);
     return 0;
@@ -124,6 +145,21 @@ void set_full_color(const uint32_t color) {
     }
     set_cur(20,20);
 }
+void rainbow_screen(uint32_t base) {
+    for (uint64_t w = 0; w < get_width(); w++) {
+        uint32_t color = base;
+        if (w % 3 == 0) {
+            base++;
+        }
+        for (uint64_t h = 0; h < get_height(); h++) {
+            plot_pixel(w,h, hue_to_rgb(color));
+            if (h % 3 == 0) {
+                color++;
+            }
+        }
+    }
+    set_cur(20,20);
+}
 int run_test(uint8_t test, char** argv) {
     cmd_clear(argv);
     switch (test) {
@@ -170,13 +206,10 @@ int run_test(uint8_t test, char** argv) {
             print("#ffffff");
             beep(700, 100);
             sleep_ms(900);
-            for (uint16_t t = 0; t < 200; t++) {
-                uint32_t col = hue_to_rgb((t /2 & 0xFF) * 255 / 100);
-                set_full_color(col);
-                print("rainbow ");
-                char* l = itoa(col, 16);
-                print(l);
-                kree(l);
+            beep(700, 100);
+            for (uint16_t t = 0; t < 256; t++) {
+                rainbow_screen(t);
+                print("rainbow");
                 sleep_ms(10);
             }
             sleep_ms(900);
@@ -192,6 +225,12 @@ int cmd_test(char** argv) {
     print("Success", 0x0000FF00, 1);
     print("\n", 0x00FFFFFF, 1);
     uint8_t cy = 0;
+    int64_t test;
+    if (parse_int(argv[1], &test)) {
+        if (test < 3) {
+            return run_test(test, argv);
+        }
+    }
     while (true) {
         cmd_clear(argv);
         println("ESC to leave", 0x00FFFFFF, 1);
@@ -248,8 +287,29 @@ int cmd_echo(char** argv) {
     print("\n", 0x00FFFFFF, 1);
     return 0;
 }
+int cmd_capture(char **argv) {
+    enable_capture();
+    return 0;
+}
+int cmd_uncapture(char **argv) {
+    disable_capture();
+    return 0;
+}
+
+int cmd_wcapture(char **argv) {
+    if (!argv[1]) return 2;
+    char *full;
+    if (!abspath(cwd, argv[1], &full)) return 2;
+    char *items = get_capture();
+    if (!items) { kree(full); return 3; }
+    fs_create(full);
+    fs_write(full, 0, items, strlen(items));
+    kree(items);
+    kree(full);
+    return 0;
+}
 // define commands here
-constexpr std::array<command, 13> cmdmap {{
+constexpr std::array<command, 16> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -263,6 +323,9 @@ constexpr std::array<command, 13> cmdmap {{
     {.name = "mkdir", .func = cmd_mkdir},
     {.name = "rm", .func = cmd_rm},
     {.name = "echo", .func = cmd_echo},
+    {.name = "capture", .func = cmd_capture},
+    {.name = "uncapture", .func = cmd_uncapture},
+    {.name = "wcapture", .func = cmd_wcapture},
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
