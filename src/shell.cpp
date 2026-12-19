@@ -5,7 +5,6 @@
 #include "display.h"
 #include "tools.h"
 #include "builtincmds.h"
-#include "run_sh_script.h"
 #include "sessionvars.h"
 // Shell command prompt
 static char inpd[131070] = "";
@@ -40,7 +39,6 @@ char *scp() {
     }
 }
 void rc(char *cmd) {
-    if (cmd[0] == '/') { run(cmd); return; }
     int output = run_command(cmd);
     if (output == -1) println("Command does not exist", 0x00FF0000, 1);
     if (output == 1) println("Command did not complete successfully.", 0x00FF0000, 1);

@@ -66,13 +66,14 @@ char *concat(const char *a, const char *b) {
 }
 
 bool abspath(const char *cwd, const char *path, char **out_path) {
-    if (!out_path) return false;
+
+    if (!out_path) {qlog("no path\n");return false;}
     *out_path = nullptr;
-    if (!path) return false;
-    if (!cwd) cwd = "/";
+    if (!path) {qlog("no path2\n");return false;}
+    if (!cwd) {qlog("no cwd\n");cwd = "/";}
     size_t cap = strlen(cwd) + strlen(path) + 3;
     char *out = static_cast<char *>(kalloc(cap));
-    if (!out) return false;
+    if (!out) {qlog("no out?\n");return false;}
     size_t len = 0;
     const char *src[2] = { *path == '/' ? "" : cwd, path };
     for (int s = 0; s < 2; s++) {
@@ -93,6 +94,7 @@ bool abspath(const char *cwd, const char *path, char **out_path) {
     if (!len) out[len++] = '/';
     out[len] = '\0';
     *out_path = out;
+    qlog("abspath(OK)\n");
     return true;
 }
 // argv len

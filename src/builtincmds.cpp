@@ -264,16 +264,30 @@ constexpr std::array<command, 13> cmdmap {{
     {.name = "rm", .func = cmd_rm},
     {.name = "echo", .func = cmd_echo},
 }};
-int run_command(char* cmd) {
-    size_t tkn;
-    if (strlen(cmd) < 1) {qlog("<1"); return -2;}
-    char **output = split(cmd, ' ', &tkn);
-    for (const auto&[name, func] : cmdmap) {
-        if (streq(name,output[0])) {
-            return func(output);
+int run_command(char *cmd) {
+    if (!cmd || !*cmd) return -2;
+    size_t n;
+    char **argv = split(cmd, ' ', &n);
+    if (!argv) return -3; // out of memory
+    if (n == 0) { kree(argv); return -2; }
+    int result = -1;
+    bool found = false;
+
+    for (const auto &[name, func] : cmdmap) {
+        if (streq(name, argv[0])) {
+            result = func(argv);
+            found = true;
+            break;
         }
     }
-    kree(output);
-    // make like sbin check here
-    return -1;
+    if (!found) {
+        char *path;
+        if (abspath(cwd, argv[0], &path)) {
+            result = run(path);
+            kree(path);
+        }
+        // make like sbin check here
+    }
+    kree(argv);
+    return result;
 }

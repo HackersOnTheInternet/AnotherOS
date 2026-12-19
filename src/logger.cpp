@@ -1,6 +1,8 @@
 // Logging agent
 #include "out.h"
 #include "logger.h"
+
+#include "tools.h"
 // log
 void log(const char *s, int t) {
     print("[ ", 0x00FFFFFF, 1);
