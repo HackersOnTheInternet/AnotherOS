@@ -2,6 +2,8 @@
 #include "alloc_test.h"
 #include "out.h"
 #include <cstdint>
+
+#include "logger.h"
 static constexpr size_t TEST_HEAP_SIZE = 64 * 1024;
 alignas(16) static uint8_t test_heap[TEST_HEAP_SIZE];
 static constexpr size_t MAX_PAYLOAD = TEST_HEAP_SIZE - sizeof(Block);
@@ -114,11 +116,11 @@ static void test_stress() {
 }
 bool alloc_selftest() {
     ok = true;
-    test_basic();         if (!ok) return false;
-    test_coalesce();      if (!ok) return false;
-    test_exhaustion();    if (!ok) return false;
-    test_calloc_realloc(); if (!ok) return false;
-    test_stress();        if (!ok) return false;
-    println("ALL TESTS PASSED", 0x0000FF00, 1);
+    test_basic();         if (!ok) {log("FAIL", 1); return false;}
+    test_coalesce();      if (!ok) {log("FAIL", 1); return false;}
+    test_exhaustion();    if (!ok) {log("FAIL", 1); return false;}
+    test_calloc_realloc(); if (!ok) {log("FAIL", 1); return false;}
+    test_stress();        if (!ok) {log("FAIL", 1); return false;}
+    log("ALL TESTS PASSED", 0);
     return true;
 }

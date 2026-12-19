@@ -98,7 +98,7 @@ bool abspath(const char *cwd, const char *path, char **out_path) {
 // argv len
 size_t arglen(char** argv) {
     size_t len = 0;
-    while (argv[len++]) len++;
+    while (argv[len]) len++;
     return len;
 }
 // splitery
