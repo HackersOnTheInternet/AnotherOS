@@ -138,30 +138,38 @@ int run_test(uint8_t test, char** argv) {
         case 2: {
             cmd_clear(argv);
             print("#000000");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x00FF0000);
             print("#ff0000");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x00FFFF00);
             print("#ffff00");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x0000FF00);
             print("#00ff00");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x0000FFFF);
             print("#00ffff");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x000000FF);
             print("#0000ff");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x00FF00FF);
             print("#ff00ff");
-            sleep_seconds(1);
+            beep(700, 100);
+            sleep_ms(900);
             set_full_color(0x00FFFFFF);
             print("#ffffff");
-            uint32_t col = 0;
-            for (uint8_t t = 0; t < 100; t++) {
-                col += 0x0A;
+            beep(700, 100);
+            sleep_ms(900);
+            for (uint16_t t = 0; t < 200; t++) {
+                uint32_t col = hue_to_rgb((t /2 & 0xFF) * 255 / 100);
                 set_full_color(col);
                 print("rainbow ");
                 char* l = itoa(col, 16);

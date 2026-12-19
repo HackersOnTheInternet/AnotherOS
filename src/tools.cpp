@@ -101,6 +101,22 @@ size_t arglen(char** argv) {
     while (argv[len]) len++;
     return len;
 }
+// hue
+uint32_t hue_to_rgb(uint8_t h) {
+    uint8_t region = h / 43;
+    uint8_t t = (h - region * 43) * 6;
+    uint8_t q = 255 - t;
+    uint8_t r, g, b;
+    switch (region) {
+        case 0:  r = 255; g = t;   b = 0;   break;
+        case 1:  r = q;   g = 255; b = 0;   break;
+        case 2:  r = 0;   g = 255; b = t;   break;
+        case 3:  r = 0;   g = q;   b = 255; break;
+        case 4:  r = t;   g = 0;   b = 255; break;
+        default: r = 255; g = 0;   b = q;   break;
+    }
+    return (uint32_t(r) << 16) | (uint32_t(g) << 8) | b;
+}
 // splitery
 char **split(const char *str, char delimiter, size_t *out_count) {
     if (out_count) *out_count = 0;

@@ -10,6 +10,7 @@ char *concat_all(Args... args) {
     const char *parts[sizeof...(Args) + 1] = {args...};
     return concat_n(sizeof...(Args), parts);
 }
+uint32_t hue_to_rgb(uint8_t h);
 char *concat(const char *a, const char *b);
 extern "C" std::size_t strlen(const char* str);
 bool abspath(const char *cwd, const char *path, char **out_path);

@@ -20,7 +20,7 @@ static bool verify(const void *p, size_t n, uint8_t seed) {
     return true;
 }
 static void test_basic() {
-    println("basic alloc/free", 0x00FFFFFF, 1);
+    log("basic alloc/free", 2);
     heap_init(test_heap, TEST_HEAP_SIZE);
     CHECK(kalloc(0) == nullptr, "kalloc(0) should return null");
     kree(nullptr);
@@ -39,7 +39,7 @@ static void test_basic() {
     kree(b); kree(a); kree(c);
 }
 static void test_coalesce() {
-    println("coalescing", 0x00FFFFFF, 1);
+    log("coalescing", 2);
     heap_init(test_heap, TEST_HEAP_SIZE);
     void *p[8];
     for (int i = 0; i < 8; i++) { p[i] = kalloc(1000); CHECK(p[i], "alloc failed"); }
@@ -50,7 +50,7 @@ static void test_coalesce() {
     kree(big);
 }
 static void test_exhaustion() {
-    println("exhaustion + recovery", 0x00FFFFFF, 1);
+    log("exhaustion + recovery", 2);
     heap_init(test_heap, TEST_HEAP_SIZE);
     static void *ptrs[2048];
     int n = 0;
@@ -63,7 +63,7 @@ static void test_exhaustion() {
     kree(big);
 }
 static void test_calloc_realloc() {
-    println("calloc / realloc", 0x00FFFFFF, 1);
+    log("calloc / realloc", 2);
     heap_init(test_heap, TEST_HEAP_SIZE);
     void *d = kalloc(256);
     CHECK(d, "alloc failed");
@@ -87,7 +87,7 @@ static void test_calloc_realloc() {
     kree(n);
 }
 static void test_stress() {
-    println("random stress", 0x00FFFFFF, 1);
+    log("random stress", 2);
     heap_init(test_heap, TEST_HEAP_SIZE);
     struct Slot { void *p; size_t n; uint8_t seed; };
     static Slot slots[64] = {};
@@ -116,11 +116,16 @@ static void test_stress() {
 }
 bool alloc_selftest() {
     ok = true;
-    test_basic();         if (!ok) {log("FAIL", 1); return false;}
-    test_coalesce();      if (!ok) {log("FAIL", 1); return false;}
-    test_exhaustion();    if (!ok) {log("FAIL", 1); return false;}
-    test_calloc_realloc(); if (!ok) {log("FAIL", 1); return false;}
-    test_stress();        if (!ok) {log("FAIL", 1); return false;}
+    test_basic();         if (!ok) {log("basic alloc/free", 1); return false;}
+    log("basic alloc/free", 0);
+    test_coalesce();      if (!ok) {log("coalescing", 1); return false;}
+    log("coalescing", 0);
+    test_exhaustion();    if (!ok) {log("exhaustion + recovery", 1); return false;}
+    log("exhaustion + recovery", 0);
+    test_calloc_realloc(); if (!ok) {log("calloc / realloc", 1); return false;}
+    log("calloc / realloc", 0);
+    test_stress();        if (!ok) {log("random stress", 1); return false;}
+    log("random stress", 0);
     log("ALL TESTS PASSED", 0);
     return true;
 }
