@@ -4,8 +4,7 @@ ENTRY(kmain)
 PHDRS {
     text    PT_LOAD FLAGS(5);
     rodata  PT_LOAD FLAGS(4);
-    data    PT_LOAD FLAGS(6);
-    prog    PT_LOAD FLAGS(7);
+    data    PT_LOAD FLAGS(7);
 }
 
 SECTIONS {
@@ -17,7 +16,4 @@ SECTIONS {
     .data   : { *(.data .data.*) }   :data
     .bss    : { *(.bss .bss.*) *(COMMON) } :data
     . = ALIGN(4096);
-    .progbuf : {
-        *(.progbuf)
-    } :prog
 }
