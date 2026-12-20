@@ -44,8 +44,10 @@ run: $(BUILD)/os.iso
 	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -drive file=disk.img,format=raw -boot order=d -M q35 -audiodev pa,id=snd0 -machine pcspk-audiodev=snd0 -accel kvm
 
 run-debug: $(BUILD)/os.iso
-	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -drive file=disk.img,format=raw -boot order=d -debugcon stdio -M q35 -audiodev pa,id=snd0 -machine pcspk-audiodev=snd0 -d int -no-reboot -accel kvm
-
+	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -drive file=disk.img,format=raw \
+	  -boot order=d -debugcon stdio -M q35 \
+	  -audiodev pa,id=snd0 -machine pcspk-audiodev=snd0 \
+	  -d int,cpu_reset -D qemu.log -no-reboot -accel tcg
 run-uefi: $(BUILD)/os.iso
 	qemu-system-x86_64 -cdrom $(BUILD)/os.iso -m 256M -bios /usr/share/edk2/x64/OVMF_CODE.4m.fd -drive file=disk.img,format=raw -audiodev pa,id=snd0 -machine pcspk-audiodev=snd0 -accel kvm
 

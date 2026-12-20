@@ -2,9 +2,10 @@ OUTPUT_FORMAT(elf64-x86-64)
 ENTRY(kmain)
 
 PHDRS {
-    text   PT_LOAD FLAGS(5);
-    rodata PT_LOAD FLAGS(4);
-    data   PT_LOAD FLAGS(6);
+    text    PT_LOAD FLAGS(5);
+    rodata  PT_LOAD FLAGS(4);
+    data    PT_LOAD FLAGS(6);
+    prog    PT_LOAD FLAGS(7);
 }
 
 SECTIONS {
@@ -15,4 +16,8 @@ SECTIONS {
     . = ALIGN(4K);
     .data   : { *(.data .data.*) }   :data
     .bss    : { *(.bss .bss.*) *(COMMON) } :data
+    . = ALIGN(4096);
+    .progbuf : {
+        *(.progbuf)
+    } :prog
 }

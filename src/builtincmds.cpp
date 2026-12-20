@@ -10,7 +10,7 @@
 #include "keyboard.h"
 #include "alloc.h"
 #include "alloc_test.h"
-#include "logger.h"
+#include "exec.h"
 #include "sound.h"
 #include "run_sh_script.h"
 struct command {
@@ -88,7 +88,7 @@ int cmd_cat(char **argv) {
             while (*e && *e != '\n') e++;
             char saved = *e;
             *e = '\0';
-            print(p, 0x00FFFFFF, 1);
+            println(p, 0x00FFFFFF, 1);
             *e = saved;
             p = e;
         }
@@ -308,8 +308,11 @@ int cmd_wcapture(char **argv) {
     kree(full);
     return 0;
 }
+int cmd_run(char **argv) {
+    return kexecute(argv[1]);
+}
 // define commands here
-constexpr std::array<command, 16> cmdmap {{
+constexpr std::array<command, 17> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -326,6 +329,7 @@ constexpr std::array<command, 16> cmdmap {{
     {.name = "capture", .func = cmd_capture},
     {.name = "uncapture", .func = cmd_uncapture},
     {.name = "wcapture", .func = cmd_wcapture},
+    {.name = "run", .func = cmd_run}
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
@@ -343,14 +347,33 @@ int run_command(char *cmd) {
             break;
         }
     }
+    bool hs = false;
     if (!found) {
+        for (const char *c = argv[0]; *c; c++) {
+            if (*c == '/') { hs = true; break; }
+        }
+    }
+    if (hs) {
         char *path;
         if (abspath(cwd, argv[0], &path)) {
-            result = run(path);
+            result = kexecute(path);
             kree(path);
         }
-        // make like sbin check here
+        // TODO: make like sbin check here
     }
     kree(argv);
     return result;
+}
+int run_cmd(char *cmd) {
+    size_t n;
+    char **cmds = split(cmd, ';', &n);
+    size_t l = arglen(cmds);
+    size_t b = 0;
+    int x = 0;
+    while (b < l) {
+        x = run_command(cmds[b]);
+        if (!(x == 0)) break;
+        b++;
+    }
+    return x;
 }

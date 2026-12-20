@@ -42,7 +42,7 @@ char **parse(const char* dat) {
     char** commands = split(dat, '\n', &n);
     return commands;
 }
-int run(const char* file) {
+int kexecute_sh(const char* file) {
     qlog(concat_all(file, "\n"));
     char* dat = read(file);
     qlog(concat_all(dat, "\n"));
@@ -55,7 +55,7 @@ int run(const char* file) {
     while (i < n) {
         qlog(concat_all(itoa(i), "\n"));
         qlog(concat(commands[i], "\n"));
-        ret = run_command(commands[i]);
+        ret = run_cmd(commands[i]);
         qlog(concat_all(commands[i], " completed with code ", itoa(ret), "\n"));
         i++;
     }

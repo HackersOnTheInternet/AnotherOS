@@ -39,7 +39,7 @@ char *scp() {
     }
 }
 void rc(char *cmd) {
-    int output = run_command(cmd);
+    int output = run_cmd(cmd);
     if (output == -1) println("Command does not exist", 0x00FF0000, 1);
     if (output == 1) println("Command did not complete successfully.", 0x00FF0000, 1);
     if (output == 2) println("Input is too long.", 0x00FF0000, 1);
