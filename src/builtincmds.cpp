@@ -301,12 +301,10 @@ int cmd_uncapture(char **argv) {
 
 
 int cmd_wcapture(char **argv) {
-    if (!argv[1]) return 2;
     if (!argv[1]) return 1;
     char *full;
     if (!abspath(cwd, argv[1], &full)) return 2;
     char *items = get_capture();
-    if (!items) { kree(full); return 3; }
     if (!items) { kree(full); return 1; }
     fs_create(full);
     fs_write(full, 0, items, strlen(items));
