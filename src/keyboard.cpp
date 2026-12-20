@@ -42,7 +42,7 @@ static char to_char(uint8_t pk) {
     return use_upper ? keys_shift[pk] : base;
 }
 // WFK :/
-uint8_t getKey() {
+uint8_t get_key() {
     for (uint8_t i = 0; i < 5; i++) {
         if (!(inb(0x64) & 1)) continue;
         uint8_t pk = inb(0x60);

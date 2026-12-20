@@ -60,7 +60,10 @@ int cmd_cd(char **argv) {
     return 0;
 }
 int cmd_run(char **argv) {
-    return kexecute(argv[1]);
+    if (kexecute(argv[1]) == 3) {
+        println("Program exit-ed successfully", 0x0000FF00, 1);
+    }
+    return 0;
 }
 int cmd_cat(char **argv) {
     if (!argv[1]) return 2;

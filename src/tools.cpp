@@ -284,7 +284,7 @@ void setup_timer() {
 }
 void exitable_sleep(uint32_t ms, uint8_t chr) {
     for (uint32_t i = 0; i < ms; i++) {
-        if (getKey() == chr) break;
+        if (get_key() == chr) break;
         sleep_ms(1);
     }
 }

@@ -7,8 +7,24 @@
 #include "tools.h"
 #include "sessionvars.h"
 #include "alloc.h"
+#include "builtincmds.h"
 #include "stddef.h"
-
+#include "module_api_internal.h"
+#include "keyboard.h"
+#include "shell.h"
+#include "builtincmds.h"
+// Module Api
+static Api api {
+    .print = print,
+    .println = println,
+    .kalloc = kalloc,
+    .kree = kree,
+    .scp = scp,
+    .inp = inp,
+    .wfk = wfk,
+    .cmd = run_cmd
+};
+// read file
 char *rfile(const char *file) {
     char *full;
     if (!abspath(cwd, file, &full)) return nullptr;
@@ -41,7 +57,7 @@ int kexecute(const char* path) {
     char *dat = rfile(path);
     if (!dat) return -1;
     Program prog = (Program)(void *)dat;
-    int ret = prog();
+    int ret = ((int(*)(Api *))(void *)dat)(&api);
     kree(dat);
     return ret;
 }
