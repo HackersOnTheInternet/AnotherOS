@@ -362,3 +362,16 @@ int run_command(char *cmd) {
     kree(argv);
     return result;
 }
+int run_cmd(char *cmd) {
+    size_t n;
+    char **cmds = split(cmd, ';', &n);
+    size_t l = arglen(cmds);
+    size_t b = 0;
+    int x = 0;
+    while (b < l) {
+        x = run_command(cmds[b]);
+        if (!(x == 0)) break;
+        b++;
+    }
+    return x;
+}
