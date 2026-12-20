@@ -346,10 +346,14 @@ int run_command(char *cmd) {
     if (!found) {
         char *path;
         if (abspath(cwd, argv[0], &path)) {
-            result = run(path);
+            result = kexecute_sh(path);
             kree(path);
+        } else {
+            // TODO: make like sbin check here
+            kree(argv); // temporary, remove
+            return result; // temporary, remove
         }
-        // make like sbin check here
+
     }
     kree(argv);
     return result;
