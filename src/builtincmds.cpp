@@ -299,18 +299,27 @@ int cmd_uncapture(char **argv) {
     return 0;
 }
 
+
 int cmd_wcapture(char **argv) {
     if (!argv[1]) return 2;
+    if (!argv[1]) return 1;
     char *full;
     if (!abspath(cwd, argv[1], &full)) return 2;
     char *items = get_capture();
     if (!items) { kree(full); return 3; }
+    if (!items) { kree(full); return 1; }
     fs_create(full);
     fs_write(full, 0, items, strlen(items));
     kree(items);
     kree(full);
     return 0;
 }
+static bool starts_with(const char *s, const char *prefix) {
+    while (*prefix) {
+        if (*s++ != *prefix++) return false;
+    }
+    return true;
+} // helper function
 // define commands here
 constexpr std::array<command, 17> cmdmap {{
     {.name = "clear", .func = cmd_clear},
@@ -348,16 +357,17 @@ int run_command(char *cmd) {
         }
     }
     if (!found) {
-        char *path;
-        if (abspath(cwd, argv[0], &path)) {
-            result = kexecute_sh(path);
-            kree(path);
-        } else {
+        if (starts_with(argv[0], "/") || starts_with(argv[0], "./")) {
+            char *path;
+            if (abspath(cwd, argv[0], &path)) {
+                result = kexecute_sh(path);
+                kree(path);
+            }
+            } else {
             // TODO: make like sbin check here
             kree(argv); // temporary, remove
             return result; // temporary, remove
         }
-
     }
     kree(argv);
     return result;
