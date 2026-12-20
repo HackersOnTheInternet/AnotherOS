@@ -297,11 +297,11 @@ int cmd_uncapture(char **argv) {
 }
 
 int cmd_wcapture(char **argv) {
-    if (!argv[1]) return 2;
+    if (!argv[1]) return 1;
     char *full;
     if (!abspath(cwd, argv[1], &full)) return 2;
     char *items = get_capture();
-    if (!items) { kree(full); return 3; }
+    if (!items) { kree(full); return 1; }
     fs_create(full);
     fs_write(full, 0, items, strlen(items));
     kree(items);
@@ -327,6 +327,12 @@ constexpr std::array<command, 16> cmdmap {{
     {.name = "uncapture", .func = cmd_uncapture},
     {.name = "wcapture", .func = cmd_wcapture},
 }};
+static bool starts_with(const char *s, const char *prefix) {
+    while (*prefix) {
+        if (*s++ != *prefix++) return false;
+    }
+    return true;
+} // helper function
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
     size_t n;
@@ -344,10 +350,12 @@ int run_command(char *cmd) {
         }
     }
     if (!found) {
-        char *path;
-        if (abspath(cwd, argv[0], &path)) {
-            result = run(path);
-            kree(path);
+        if (starts_with(argv[0], "/") || starts_with(argv[0], "./")) {
+            char *path;
+            if (abspath(cwd, argv[0], &path)) {
+                result = run(path);
+                kree(path);
+            }
         }
         // make like sbin check here
     }
