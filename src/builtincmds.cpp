@@ -347,19 +347,17 @@ int run_command(char *cmd) {
             break;
         }
     }
-    bool hs = false;
     if (!found) {
-        for (const char *c = argv[0]; *c; c++) {
-            if (*c == '/') { hs = true; break; }
-        }
-    }
-    if (hs) {
         char *path;
         if (abspath(cwd, argv[0], &path)) {
             result = kexecute_sh(path);
             kree(path);
+        } else {
+            // TODO: make like sbin check here
+            kree(argv); // temporary, remove
+            return result; // temporary, remove
         }
-        // TODO: make like sbin check here
+
     }
     kree(argv);
     return result;
