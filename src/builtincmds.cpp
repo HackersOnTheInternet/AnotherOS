@@ -10,7 +10,7 @@
 #include "keyboard.h"
 #include "alloc.h"
 #include "alloc_test.h"
-#include "logger.h"
+#include "exec.h"
 #include "sound.h"
 #include "run_sh_script.h"
 struct command {
@@ -58,6 +58,9 @@ int cmd_cd(char **argv) {
     for (size_t i = 0; i <= len; i++) cwd[i] = next[i];
     kree(next);
     return 0;
+}
+int cmd_run(char **argv) {
+    return kexecute(argv[1]);
 }
 int cmd_cat(char **argv) {
     if (!argv[1]) return 2;
@@ -309,7 +312,7 @@ int cmd_wcapture(char **argv) {
     return 0;
 }
 // define commands here
-constexpr std::array<command, 16> cmdmap {{
+constexpr std::array<command, 17> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -326,6 +329,7 @@ constexpr std::array<command, 16> cmdmap {{
     {.name = "capture", .func = cmd_capture},
     {.name = "uncapture", .func = cmd_uncapture},
     {.name = "wcapture", .func = cmd_wcapture},
+    {.name = "run", .func = cmd_run},
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
@@ -352,7 +356,7 @@ int run_command(char *cmd) {
     if (hs) {
         char *path;
         if (abspath(cwd, argv[0], &path)) {
-            result = kexecute(path);
+            result = kexecute_sh(path);
             kree(path);
         }
         // TODO: make like sbin check here
