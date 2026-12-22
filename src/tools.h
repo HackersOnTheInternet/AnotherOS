@@ -2,7 +2,6 @@
 #include <cstddef>
 #include <stdint.h>
 bool streq(const char *a, const char *b);
-
 char *strdup(const char *src);
 char *concat_n(size_t count, const char *const *parts);
 template <typename... Args>

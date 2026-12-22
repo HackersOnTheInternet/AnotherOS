@@ -6,13 +6,14 @@
 #include "tools.h"
 #include "builtincmds.h"
 #include "sessionvars.h"
+#include "shell.h"
 // Shell command prompt
 static char inpd[131070] = "";
 char *scp() {
     uint16_t tkp = 0;
-    Cursor start = get_cur_val();
+    const Cursor start = get_cur_val();
     while (true) {
-        char ts = wfk();
+        const char ts = wfk();
         if (ts == '\n') {
             inpd[tkp] = 0;
             print("\n", 0x00FFFFFF, 1);
@@ -20,10 +21,9 @@ char *scp() {
         }
         if (ts == '\b') {
             if (tkp) {
-                Cursor curv = get_cur_val();
-                if (curv.x > start.x) {
+                if (const Cursor curv = get_cur_val(); curv.x > start.x) {
                     tkp--;
-                    uint64_t nx = curv.x - 8;
+                    const uint64_t nx = curv.x - 8;
                     set_cur(nx, curv.y);
                     print(" ", 0x00FFFFFF, 1);
                     set_cur(nx, curv.y);
@@ -35,11 +35,10 @@ char *scp() {
             continue;
         }
         if (tkp < sizeof(inpd) - 1) { inpd[tkp++] = ts; char s[2] = { ts, 0 }; print(s, 0x00FFFFFF, 1); }
-
     }
 }
 void rc(char *cmd) {
-    int output = run_cmd(cmd);
+    const int output = run_cmd(cmd);
     if (output == -1) println("Command does not exist", 0x00FF0000, 1);
     if (output == 1) println("Command did not complete successfully.", 0x00FF0000, 1);
     if (output == 2) println("Input is too long.", 0x00FF0000, 1);
