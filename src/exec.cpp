@@ -12,14 +12,13 @@
 #include "module_api_internal.h"
 #include "keyboard.h"
 #include "shell.h"
-#include "builtincmds.h"
-#include "fs.h"
-// Module Api
+// Module Apia
 static Api api {
     .print = print,
     .println = println,
     .kalloc = kalloc,
     .kree = kree,
+    .sleep = sleep_ms,
     .scp = scp,
     .inp = inp,
     .wfk = wfk,
@@ -56,11 +55,11 @@ char *rfile(const char *file) {
     kree(full);
     return data;
 }
-int kexecute(const char* path) {
+int kexecute(const char* path, char** argv) {
     char *dat = rfile(path);
     if (!dat) return -1;
-    Program prog = (Program)(void *)dat;
-    int ret = ((int(*)(Api *))(void *)dat)(&api);
+    auto entry = reinterpret_cast<int (*)(Api *, char **)>(dat);
+    int ret = entry(&api, argv);
     kree(dat);
     return ret;
 }

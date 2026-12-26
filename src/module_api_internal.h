@@ -6,6 +6,7 @@ struct Api {
     void (*println)(const char *s, uint32_t color, uint64_t scale);
     void *(*kalloc)(size_t n);
     void (*kree)(void *p);
+    void (*sleep)(uint32_t ms);
     char *(*scp)();
     char *(*inp)(void (*handler)(char *));
     char (*wfk)();

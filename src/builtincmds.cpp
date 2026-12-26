@@ -125,9 +125,18 @@ int cmd_cd(char **argv) {
     return 0;
 }
 int cmd_run(char **argv) {
-    if (kexecute(argv[1]) == 3) {
+    if (!argv[1]) { println("usage: run <file> [args]", 0x00FF0000, 1); return 1; }
+    char** run_argv = argv + 2;
+    if (kexecute(argv[1], run_argv) == 3) {
         println("Program exit-ed successfully", 0x0000FF00, 1);
     }
+    return 0;
+}
+int cmd_sleep(char **argv) {
+    if (!argv[1]) { println("usage: sleep <ms>", 0x00FF0000, 1); return 1; }
+    int64_t *i = nullptr;
+    if (!parse_int(argv[1], i)) return 1;
+    sleep_ms(*i);
     return 0;
 }
 int cmd_cat(char **argv) {
@@ -210,6 +219,12 @@ int cmd_select(char **argv) {
     uint64_t sel = 0;
     while (true) {
         cmd_clear(argv);
+        size_t argc = arglen(argv);
+        for (size_t i = 2; i < argc; i++) {
+            if (i > 2) print(" ");
+            print(argv[i]);
+        }
+        print("\n");
         println("ESC to leave", 0x00FFFFFF, 1);
         println("UP/DOWN to select", 0x00FFFFFF, 1);
         println("ENTER to confirm", 0x00FFFFFF, 1);
@@ -465,7 +480,7 @@ static bool starts_with(const char *s, const char *prefix) {
     return true;
 } // helper function
 // define commands here
-constexpr std::array<command, 20> cmdmap {{
+constexpr std::array<command, 21> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -486,6 +501,7 @@ constexpr std::array<command, 20> cmdmap {{
     {.name = "setupdisk", .func = cmd_fmnt},
     {.name = "get", .func = cmd_get},
     {.name = "sel", .func = cmd_select},
+    {.name = "sleep", .func = cmd_sleep},
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
@@ -513,9 +529,17 @@ int run_command(char *cmd) {
             } else {
                 char *c = concat("/modstore/", argv[0]);
                 if (c && fs_size(c) >= 0) {
-                    char run[] = "run";
-                    char *args[] = {run, c, nullptr};
-                    result = cmd_run(args);
+                    size_t argc = arglen(argv);
+                    char **args = static_cast<char **>(kalloc((argc + 2) * sizeof(char *)));
+                    if (args) {
+                        char run[] = "run";
+                        args[0] = run;
+                        args[1] = c;
+                        for (size_t i = 1; i < argc; i++) args[i + 1] = argv[i];
+                        args[argc + 1] = nullptr;
+                        result = cmd_run(args);
+                        kree(args);
+                    }
                 }
                 kree(c);
         }
