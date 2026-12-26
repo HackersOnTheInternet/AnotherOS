@@ -70,6 +70,7 @@ int entry(Api *k) {
     char clear_cmd[] = "clear";
     const char path[] = "/temp/temp1";
     k->cmd(mkdir_cmd);
+    k->println("obtaining modlist...", WHITE, 1);
     if (k->cmd(get_cmd) != 0) return 1;
     size_t len = 0;
     char *text = read_file(k, path, &len);
@@ -84,7 +85,6 @@ int entry(Api *k) {
     k->cmd(rm_cmd);
     if (status >= 0) {
         k->cmd(clear_cmd);
-        k->println(lines.items[status], WHITE, 1);
         const char *name = lines.items[status];
         const char *base = "get https://raw.githubusercontent.com/HackersOnTheInternet/AoS_modules/refs/heads/main/download/";
         char download[512];

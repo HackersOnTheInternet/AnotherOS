@@ -470,7 +470,7 @@ constexpr std::array<command, 20> cmdmap {{
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
 {.name = "help", .func = cmd_help},
-{.name = "test", .func = cmd_test}, // i did this because yes
+{.name = "test2", .func = cmd_test}, // i did this because yes
     {.name = "ls", .func = cmd_ls},
     {.name = "cd", .func = cmd_cd},
     {.name = "cat", .func = cmd_cat},

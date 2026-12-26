@@ -1,5 +1,6 @@
 import os
 import shutil
+import sys
 os.system("make clean")
 os.system("python tools/fsimg.py disk.img format 64M -y")
 os.system("python tools/fsimg.py disk.img extract moduletest/")
@@ -11,7 +12,10 @@ for m in os.listdir():
         print(m)
 try:
     while True:
-        i = input(">> ").lower()
+        if len(sys.argv) >= 2:
+            i = sys.argv[1]
+        else:
+            i = input(">> ").lower()
         if i == "all":
             for i in os.listdir():
                 if os.path.isdir(i):
@@ -26,8 +30,13 @@ try:
             shutil.copy("prog.bin", "../../moduletest/modstore/" + i)
             os.chdir("..")
             print("Done, CTRL+C to to run with modules")
+        if len(sys.argv) >= 2:
+            break
 finally:
     os.chdir("..")
     os.system("python tools/fsimg.py disk.img encode -y moduletest/")
     shutil.rmtree("moduletest")
-    os.system("make " + input("make "))
+    if len(sys.argv) >= 3:
+        os.system("make " + sys.argv[2])
+    else:
+        os.system("make " + input("make "))
