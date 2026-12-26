@@ -1,9 +1,8 @@
-# Makefile for prog.bin (the flat binary that the kernel loads)
 CXX     := g++
 LD      := ld
 OBJCOPY := objcopy
 
-INC     := -I ../../src   # folder containing kapi.h, adjust as needed
+INC     := -I ../../src
 
 CXXFLAGS := -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti \
             -fno-stack-protector -fno-asynchronous-unwind-tables \

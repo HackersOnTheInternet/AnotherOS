@@ -8,6 +8,14 @@ struct Lines {
     char **items;
     size_t count;
 };
+static bool append(char *dst, size_t cap, size_t &len, const char *src) {
+    while (*src) {
+        if (len + 1 >= cap) return false;
+        dst[len++] = *src++;
+    }
+    dst[len] = '\0';
+    return true;
+}
 static void free_lines(Api *k, Lines &l) {
     if (l.items) k->kree(l.items);
     if (l.text) k->kree(l.text);
@@ -56,7 +64,7 @@ static char *read_file(Api *k, const char *path, size_t *out_len) {
 extern "C" __attribute__((section(".text.entry")))
 int entry(Api *k) {
     char mkdir_cmd[] = "mkdir /temp";
-    char rm_cmd[]    = "rm /temp/temp1&&rm /temp";
+    char rm_cmd[]    = "rm /temp/temp1;rm /temp";
     char get_cmd[]   = "get " URL " /temp/temp1";
     char sel_cmd[]   = "sel /temp/temp1";
     char clear_cmd[] = "clear";
@@ -77,8 +85,23 @@ int entry(Api *k) {
     if (status >= 0) {
         k->cmd(clear_cmd);
         k->println(lines.items[status], WHITE, 1);
-        k->println("doesn't work yet, what you selected ^", WHITE, 1);
+        const char *name = lines.items[status];
+        const char *base = "get https://raw.githubusercontent.com/HackersOnTheInternet/AoS_modules/refs/heads/main/download/";
+        char download[512];
+        size_t n = 0;
+        if (!append(download, sizeof download, n, base) ||
+            !append(download, sizeof download, n, name) ||
+            !append(download, sizeof download, n, ".bin /modstore/") ||
+            !append(download, sizeof download, n, name)) {
+            k->println("command too long", RED, 1);
+            return 1;
+            }
+        char mk[] = "mkdir /modstore";
+        k->cmd(mk);
+        k->cmd(download);
+        k->print("successfully installed ", WHITE, 1);
+        k->println(name, WHITE, 1);
     }
     free_lines(k, lines);
-    return 0;
+    return -(status+1);
 }

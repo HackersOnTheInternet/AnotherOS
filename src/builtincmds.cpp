@@ -257,8 +257,8 @@ int cmd_select(char **argv) {
             case 0x0A: {
                 kree(full);
                 return sel;}
-            case KEY_UP: if (sel > 0) sel -= 1; else sel = nl; break;
-            case KEY_DOWN: if (sel < nl) sel += 1; else sel = 0; break;
+            case KEY_UP: if (sel > 0) sel -= 1; else sel = nl-1; break;
+            case KEY_DOWN: if (sel < nl-1) sel += 1; else sel = 0; break;
             default: break;
         }
         if (chr == '\x1B') {
@@ -274,7 +274,6 @@ int cmd_cls(char** argv) {
     print("\n", 0x00FFFFFF, 2);
     return 1;
 }
-
 void set_full_color(const uint32_t color) {
     for (uint64_t w = 0; w < get_width(); w++) {
         for (uint64_t h = 0; h < get_height(); h++) {
@@ -358,7 +357,6 @@ int run_test(uint8_t test, char** argv) {
         default: println("Could not find test", 0x00FF0000, 1); return 1;
     }
 }
-
 int cmd_test(char** argv) {
     print("Success", 0x0000FF00, 1);
     print("\n", 0x00FFFFFF, 1);
@@ -433,8 +431,6 @@ int cmd_uncapture(char **argv) {
     disable_capture();
     return 0;
 }
-
-
 int cmd_wcapture(char **argv) {
     if (!argv[1]) return 1;
     char *full;
@@ -515,9 +511,13 @@ int run_command(char *cmd) {
                 kree(path);
             }
             } else {
-            // TODO: make like sbin check here
-            kree(argv); // temporary, remove
-            return result; // temporary, remove
+                char *c = concat("/modstore/", argv[0]);
+                if (c && fs_size(c) >= 0) {
+                    char run[] = "run";
+                    char *args[] = {run, c, nullptr};
+                    result = cmd_run(args);
+                }
+                kree(c);
         }
     }
     kree(argv);

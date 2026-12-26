@@ -1,9 +1,8 @@
-# Makefile for prog.bin (the flat binary that the kernel loads)
 CXX     := g++
 LD      := ld
 OBJCOPY := objcopy
 
-INC     := -I ../src   # folder containing kapi.h, adjust as needed
+INC     := -I ../../src
 
 CXXFLAGS := -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti \
             -fno-stack-protector -fno-asynchronous-unwind-tables \
@@ -12,9 +11,8 @@ CXXFLAGS := -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti \
 
 all: prog.bin
 
-prog.o: prog.cpp
+prog.o: prog.cpp ../../src/module_api_internal.h
 	$(CXX) $(CXXFLAGS) -c $< -o $@
-
 prog.elf: prog.o link.ld
 	$(LD) -T link.ld -nostdlib -o $@ prog.o
 
