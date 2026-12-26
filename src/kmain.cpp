@@ -9,6 +9,7 @@
 #include "alloc_test.h"
 #include "sound.h"
 // Kmain woo!
+void setup_dma();
 extern "C" void kmain() {
     if (display_ready()) {
         setup_timer();
@@ -25,6 +26,7 @@ extern "C" void kmain() {
                 log("MEMTEST", 0);
                 alignas(16) static uint8_t heap[1024 * 1024];
                 heap_init(heap, sizeof heap);
+                setup_dma();
                 beep(1000,50);
                 exitable_sleep(950);
                 log("Disk Test", 2);

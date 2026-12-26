@@ -284,3 +284,6 @@ void exitable_sleep(const uint32_t ms, const uint8_t chr) {
 void exitable_sleep(const uint32_t ms) {
     exitable_sleep(ms,0x1B);
 }
+uint64_t uptime_ms() {
+    return g_ticks;
+}

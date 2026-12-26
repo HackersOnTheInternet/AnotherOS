@@ -1,13 +1,14 @@
 #include "disk.h"
 #include <limine.h>
 #include "ahci.h"
+#include "dma.h"
 #include "logger.h"
 #include "fs.h"
 #include "limine.h"
 #include "out.h"
 #include "tools.h"
 static bool test_disk = true;
-static bool format_disk = true; // will only run IF test_disk is true
+//static bool format_disk = true; // will only run IF test_disk is true
 static volatile limine_hhdm_request hhdm_req = {
     .id = LIMINE_HHDM_REQUEST_ID, .revision = 0 };
 static volatile limine_executable_address_request addr_req = {
@@ -28,7 +29,15 @@ struct Save {
     uint32_t magic;
     uint32_t boots;
 };
-
+void setup_dma() {
+    if (hhdm_req.response && addr_req.response) {
+        dma_init(hhdm_req.response->offset,
+                 addr_req.response->physical_base,
+                 addr_req.response->virtual_base);
+    } else {
+        qlog("limine: no address info\n");
+    }
+}
 void count_boot() {
     Save s;
     if (!dread(1024 * 1024, &s, sizeof s)) return;
@@ -56,14 +65,14 @@ void disk_test() {
         print(".", 0x00FFFFFF, 1);
         if (!ahci_init(abar)) return;
         if (!ahci_init(abar)) { qlog("ahci_init failed\n"); return; }
-        if (!fs_mount()) {
-            if (format_disk) {
-                print(" [FORMATTING DISK] ", 0x00FFFFFF, 1);
-                qlog("fmnt\n");
-                exitable_sleep(2000);
-                if (!fs_format(64ull * 1024 * 1024)) return; // erases your disk
-            }
-        } else {
+        if (/*!*/fs_mount()) {
+            //if (format_disk) {
+            //    print(" [FORMATTING DISK] ", 0x00FFFFFF, 1);
+            //    qlog("fmnt\n");
+            //    exitable_sleep(2000);
+            //    if (!fs_format(64ull * 1024 * 1024)) return; // erases your disk
+            //}
+        //} else {
             qlog("mntok\n");
         }
         qlog("running file test\n");

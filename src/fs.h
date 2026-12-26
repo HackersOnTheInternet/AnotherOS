@@ -21,7 +21,8 @@ struct Dir {
     uint64_t sizeb;
     uint64_t sizei;
 };
-
+inline bool mount_failed = true;
+inline bool tried_mount = false;
 bool fs_format(uint64_t disk_bytes);
 bool fs_mount();
 bool fs_create(const char *path);

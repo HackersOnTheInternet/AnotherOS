@@ -1,5 +1,7 @@
 #include "alloc.h"
+#include "dma.h"
 #include <stdint.h>
+#include "logger.h"
 static Block *head = nullptr;
 static constexpr size_t ALIGN = 16;
 static constexpr size_t MIN_PAYLOAD = 16;

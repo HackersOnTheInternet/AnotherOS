@@ -28,3 +28,4 @@ void setup_timer();
 char *itoa(int64_t value);
 bool parse_int(const char *s, int base, int64_t *out);
 bool parse_int(const char *s, int64_t *out);
+uint64_t uptime_ms();

@@ -13,6 +13,7 @@
 #include "keyboard.h"
 #include "shell.h"
 #include "builtincmds.h"
+#include "fs.h"
 // Module Api
 static Api api {
     .print = print,
@@ -22,7 +23,9 @@ static Api api {
     .scp = scp,
     .inp = inp,
     .wfk = wfk,
-    .cmd = run_cmd
+    .cmd = run_cmd,
+    .fs_size = fs_size,
+    .fs_read = fs_read
 };
 // read file
 char *rfile(const char *file) {

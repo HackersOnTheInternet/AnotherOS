@@ -10,7 +10,11 @@
 #include "keyboard.h"
 #include "alloc.h"
 #include "alloc_test.h"
+#include "disk.h"
 #include "exec.h"
+#include "http.h"
+#include "logger.h"
+#include "net.h"
 #include "sound.h"
 #include "run_sh_script.h"
 struct command {
@@ -19,6 +23,67 @@ struct command {
 };
 // write commands here
 // argv is an array
+namespace {
+struct Save { const char *path; uint64_t off; };
+
+bool save_cb(const uint8_t *data, size_t len, void *ctx) {
+    auto *s = static_cast<Save *>(ctx);
+    int64_t w = fs_write(s->path, s->off, data, len);          // adjust if fs_write returns bool/int differently
+    if (w < 0) return false;
+    s->off += len;
+    return true;
+}
+const char *err_text(int code) {
+    switch (code) {
+        case HTTP_ERR_URL:      return "bad URL";
+        case HTTP_ERR_HTTPS:    return "https:// is not supported (no TLS), use http://";
+        case HTTP_ERR_DNS:      return "could not resolve host";
+        case HTTP_ERR_CONNECT:  return "could not connect";
+        case HTTP_ERR_SEND:     return "send failed";
+        case HTTP_ERR_RECV:     return "connection lost or timed out";
+        case HTTP_ERR_PROTO:    return "bad response from server";
+        case HTTP_ERR_MEM:      return "out of memory";
+        case HTTP_ERR_CALLBACK: return "could not write file";
+        case HTTP_ERR_REDIRECT: return "bad or too many redirects";
+        case HTTP_ERR_NET:      return "network is down";
+        case HTTP_ERR_CHUNKED:  return "server used chunked encoding (unsupported)";
+        default:                return "unknown error";
+    }
+}
+}
+
+int cmd_get(char **argv) {
+    if (!argv[1] || !argv[2]) { println("usage: get <http-url> <file>", 0x00FF0000, 1); return 2; }
+    char *path;
+    if (!abspath(cwd, argv[2], &path)) return 2;
+    fs_create(path);
+    fs_truncate(path);
+    Save s{path, 0};
+    if (!net_init()) {
+        qlog("net_init failed");
+        kree(path);
+        return 1;
+    }
+    int status = http_get_stream(argv[1], save_cb, &s);
+    int ret = 0;
+    if (status >= 200 && status <= 299) {
+        char *n = itoa((int64_t)s.off, 10);
+        //char *msg = concat_all("saved ", n ? n : "?", " bytes\n");
+        //if (msg) { println(msg, 0x0000FF00, 1); kree(msg); }
+        kree(n);
+    } else if (status < 0) {
+        println(err_text(status), 0x00FF0000, 1);
+        ret = 1;
+    } else {
+        char *n = itoa(status, 10);
+        char *msg = concat_all("server returned HTTP ", n ? n : "?", "\n");
+        if (msg) { println(msg, 0x00FF0000, 1); kree(msg); }
+        kree(n);
+        ret = 1;
+    }
+    kree(path);
+    return ret;
+}
 int cmd_ls(char** argv) {
     static char *full[4096];
     const char *path = argv[1] ? argv[1] : ".";
@@ -136,6 +201,73 @@ int cmd_clear(char** argv) {
     clear(0x00000000);
     set_cur(20,20);
     return 0;
+}
+int cmd_select(char **argv) {
+    if (!argv[1]) return -3;
+
+    char *full;
+    if (!abspath(cwd, argv[1], &full)) return -3;
+    uint64_t sel = 0;
+    while (true) {
+        cmd_clear(argv);
+        println("ESC to leave", 0x00FFFFFF, 1);
+        println("UP/DOWN to select", 0x00FFFFFF, 1);
+        println("ENTER to confirm", 0x00FFFFFF, 1);
+        char buf[129];
+        uint64_t off = 0;
+        if (sel == 0) {
+            print("> ");
+        }
+        uint64_t nl = 0;
+        for (;;) {
+            int64_t n = fs_read(full, off, buf, 128);
+            if (n < 0) {
+                println("read failed", 0x00FF0000, 1);
+                kree(full);
+                return -1;
+            }
+            if (n == 0) break;
+            buf[n] = '\0';
+            off += (uint64_t)n;
+            char *p = buf;
+            while (*p) {
+                if (*p == '\n') {
+                    if (sel == nl) {
+                        print(" <");
+                    }
+                    print("\n", 0x00FFFFFF, 1);
+                    nl++;
+                    if (sel == nl) {
+                        print("> ");
+                    }
+                    p++;
+                    continue;
+                }
+                char *e = p;
+                while (*e && *e != '\n') e++;
+                char saved = *e;
+                *e = '\0';
+                print(p, 0x00FFFFFF, 1);
+                *e = saved;
+                p = e;
+            }
+        }
+        char chr = wfk();
+        switch (chr) {
+            case 0x0A: {
+                kree(full);
+                return sel;}
+            case KEY_UP: if (sel > 0) sel -= 1; else sel = nl; break;
+            case KEY_DOWN: if (sel < nl) sel += 1; else sel = 0; break;
+            default: break;
+        }
+        if (chr == '\x1B') {
+            break;
+        }
+    }
+    kree(full);
+    return -1;
+
 }
 int cmd_cls(char** argv) {
     print("Fuck you", 0x00FF0000, 2);
@@ -315,6 +447,21 @@ int cmd_wcapture(char **argv) {
     kree(full);
     return 0;
 }
+int cmd_fmnt(char **argv) {
+    if (!tried_mount) {
+        fs_mount();
+    }
+    if (mount_failed) {
+        print("[y/N: Format disk?] ");
+        char* entered_text = scp();
+        if (!streq(entered_text, "y")) return 1;
+        fs_format(64ull * 1024 * 1024);
+        fs_mount();
+        if (mount_failed) return 1;
+    }
+    disk_test();
+    return 0;
+}
 static bool starts_with(const char *s, const char *prefix) {
     while (*prefix) {
         if (*s++ != *prefix++) return false;
@@ -322,7 +469,7 @@ static bool starts_with(const char *s, const char *prefix) {
     return true;
 } // helper function
 // define commands here
-constexpr std::array<command, 17> cmdmap {{
+constexpr std::array<command, 20> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -340,6 +487,9 @@ constexpr std::array<command, 17> cmdmap {{
     {.name = "uncapture", .func = cmd_uncapture},
     {.name = "wcapture", .func = cmd_wcapture},
     {.name = "run", .func = cmd_run},
+    {.name = "setupdisk", .func = cmd_fmnt},
+    {.name = "get", .func = cmd_get},
+    {.name = "sel", .func = cmd_select},
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
@@ -381,7 +531,7 @@ int run_cmd(char *cmd) {
     int x = 0;
     while (b < l) {
         x = run_command(cmds[b]);
-        if (!(x == 0)) break;
+        if (x != 0) break;
         b++;
     }
     return x;

@@ -370,7 +370,10 @@ def main(argv):
             size = os.path.getsize(image)
         else:
             raise FsError("give a size to create a new image, e.g. 64M")
-        reply = input(f"This ERASES {image} ({human(size)}). Type yes to continue: ")
+        if "-y" in args:
+            reply = "yes"
+        else:
+            reply = input(f"This ERASES {image} ({human(size)}). Type yes to continue: ")
         if reply.strip().lower() != "yes":
             print("cancelled")
             return 1

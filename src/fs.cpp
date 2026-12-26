@@ -136,8 +136,10 @@ bool fs_format(uint64_t bytes) {
 }
 bool fs_mount() {
     Super s;
-    if (!dread(0, &s, sizeof s) || s.magic != MAGIC) return false;
+    tried_mount = true;
+    if (!dread(0, &s, sizeof s) || s.magic != MAGIC) { mount_failed=true; return false;}
     total = s.total;
+    mount_failed=false;
     return true;
 }
 bool fs_write(const char *path, uint64_t off, const void *buf, uint64_t len) {

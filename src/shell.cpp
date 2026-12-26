@@ -48,6 +48,7 @@ void sksh() {
     update_leds();
     clear(0x00000000);
     pinit(20, 20);
+    println("Welcome! Run HELP for help, and SETUPDISK to setup disk.");
     while (true) {
         char* prompt = concat_all("[KERNEL@UNKNOWN ", cwd, " ] ");
         print(prompt, 0x00FFFFFF, 1);

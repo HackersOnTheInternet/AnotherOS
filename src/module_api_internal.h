@@ -10,4 +10,6 @@ struct Api {
     char *(*inp)(void (*handler)(char *));
     char (*wfk)();
     int (*cmd)(char *cmd);
+    int64_t (*fs_size)(const char *path);
+    int64_t (*fs_read)(const char *path, uint64_t off, void *buf, uint64_t n);
 };
