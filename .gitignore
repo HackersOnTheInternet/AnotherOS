@@ -14,3 +14,5 @@ net.pcap
 qemu.log
 modules/*/
 !modules/modman
+!modules/note
+!modules/module_api.h
