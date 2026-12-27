@@ -6,4 +6,9 @@ disk
 disk.img
 disk-temp.img
 bearssl
-modstore
+moduletest
+modules/*/prog.bin
+modules/*/prog.elf
+modules/*/prog.o
+net.pcap
+qemu.log
