@@ -254,7 +254,9 @@ int cmd_select(char **argv) {
                     if (sel == nl) {
                         print(" <");
                     }
-                    print("\n", 0x00FFFFFF, 1);
+                    if (sel+5 > nl && (nl > sel-5 || sel < 5)) {
+                        print("\n", 0x00FFFFFF, 1);
+                    }
                     nl++;
                     if (sel == nl) {
                         print("> ");
@@ -266,7 +268,9 @@ int cmd_select(char **argv) {
                 while (*e && *e != '\n') e++;
                 char saved = *e;
                 *e = '\0';
-                print(p, 0x00FFFFFF, 1);
+                if (sel+5 > nl && (nl > sel-5 || sel < 5)) {
+                    print(p, 0x00FFFFFF, 1);
+                }
                 *e = saved;
                 p = e;
             }
@@ -278,6 +282,7 @@ int cmd_select(char **argv) {
         switch (chr) {
             case 0x0A: {
                 kree(full);
+                cmd_clear(argv);
                 return sel;}
             case KEY_UP: if (sel > 0) sel -= 1; else sel = nl; break;
             case KEY_DOWN: if (sel < nl) sel += 1; else sel = 0; break;
@@ -287,6 +292,7 @@ int cmd_select(char **argv) {
             break;
         }
     }
+    cmd_clear(argv);
     kree(full);
     return -1;
 
