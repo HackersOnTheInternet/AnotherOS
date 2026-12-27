@@ -12,3 +12,5 @@ modules/*/prog.elf
 modules/*/prog.o
 net.pcap
 qemu.log
+modules/*/
+!modules/modman
