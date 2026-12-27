@@ -36,12 +36,16 @@ static bool help_line(char *line, char **argv) {
     int64_t color = 0, scale = 0;
     if (!color_s || !scale_s || !parse_int(color_s, 16, &color) ||
         !parse_int(scale_s, &scale) || scale < 1 || scale > 255) return false;
+    bool has_condition = false;
     while (char *flag = help_token(head)) {
+        has_condition = true;
         if (streq(flag, "all")) continue;
         bool exclude = flag[0] == '!';
         if (exclude) flag++;
         if (help_has_flag(argv, flag) == exclude) return true;
-    }    println(text, static_cast<uint32_t>(color), static_cast<uint8_t>(scale));
+    }
+    if (!has_condition) return false;
+    println(text, static_cast<uint32_t>(color), static_cast<uint8_t>(scale));
     return true;
 }int cmd_helpf(char **argv) {
     if (!argv[1]) { println("usage: helpf <topic> [flags]", 0x00FF0000, 1); return 2; }    char *path = concat_all("/helpfiles/", argv[1], ".help");
