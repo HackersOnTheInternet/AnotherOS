@@ -138,13 +138,15 @@ int entry(Api *k, char** argv) {
         size_t n3 = 0;
         char download3[512];
         if (!append(download3, sizeof download3, n3, base) ||
-            !append(download3, sizeof download3, n3, "/") ||
+            !append(download3, sizeof download3, n3, "download/") ||
             !append(download3, sizeof download3, n3, name) ||
             !append(download3, sizeof download3, n3, ".help /helpfiles/") ||
-            !append(download3, sizeof download3, n3, name)) {
+            !append(download3, sizeof download3, n3, name) ||
+            !append(download3, sizeof download3, n3, ".help")) {
             k->println("command too long", RED, 1);
             return 1;
             }
+        k->cmd(download3);
         char download2[512];
         size_t n2 = 0;
         k->println("downloading setup script", WHITE, 1);
