@@ -1,0 +1,7 @@
+[00FFFFFF 2 !-ns] "        MODMAN"
+[00FFFFFF 1 -ns] "                M O D M A N"
+[00FFFFFF 1 all] "Helpfile Help  :"
+[00FFFFFF 1 all] "    -ns         - No Scale"
+[00FFFFFF 1] "ModMan Help    :"
+[00FFFFFF 1] "    -S [module] - automatically select [module]"
+[00FFFFFF 1] "    -r [repo]   - switch repo"

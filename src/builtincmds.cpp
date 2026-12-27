@@ -17,6 +17,7 @@
 #include "net.h"
 #include "sound.h"
 #include "run_sh_script.h"
+#include "helpfiles.h"
 struct command {
     const char* name;
     int (*func)(char*[255]);
@@ -134,9 +135,12 @@ int cmd_run(char **argv) {
 }
 int cmd_sleep(char **argv) {
     if (!argv[1]) { println("usage: sleep <ms>", 0x00FF0000, 1); return 1; }
-    int64_t *i = nullptr;
-    if (!parse_int(argv[1], i)) return 1;
-    sleep_ms(*i);
+    int64_t ms = 0;
+    if (!parse_int(argv[1], &ms) || ms < 0 || ms > 0xFFFFFFFF) {
+        println("sleep: invalid time", 0x00FF0000, 1);
+        return 1;
+    }
+    sleep_ms(static_cast<uint32_t>(ms));
     return 0;
 }
 int cmd_cat(char **argv) {
@@ -267,13 +271,16 @@ int cmd_select(char **argv) {
                 p = e;
             }
         }
+        if (sel == nl) {
+            print(" <");
+        }
         char chr = wfk();
         switch (chr) {
             case 0x0A: {
                 kree(full);
                 return sel;}
-            case KEY_UP: if (sel > 0) sel -= 1; else sel = nl-1; break;
-            case KEY_DOWN: if (sel < nl-1) sel += 1; else sel = 0; break;
+            case KEY_UP: if (sel > 0) sel -= 1; else sel = nl; break;
+            case KEY_DOWN: if (sel < nl) sel += 1; else sel = 0; break;
             default: break;
         }
         if (chr == '\x1B') {
@@ -480,7 +487,7 @@ static bool starts_with(const char *s, const char *prefix) {
     return true;
 } // helper function
 // define commands here
-constexpr std::array<command, 21> cmdmap {{
+constexpr std::array<command, 22> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -502,6 +509,7 @@ constexpr std::array<command, 21> cmdmap {{
     {.name = "get", .func = cmd_get},
     {.name = "sel", .func = cmd_select},
     {.name = "sleep", .func = cmd_sleep},
+    {.name = "helpf", .func = cmd_helpf},
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;

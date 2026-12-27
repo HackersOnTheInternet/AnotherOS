@@ -1,6 +1,6 @@
 #include "prog.h"
 #include "module_api.h"
-#define URL "https://raw.githubusercontent.com/HackersOnTheInternet/AoS_modules/refs/heads/main/modules.list"
+#define repo "hackersontheinternet/AoS_modules"
 static constexpr uint32_t WHITE = 0x00FFFFFF;
 static constexpr uint32_t RED   = 0x00FF0000;
 struct Lines {
@@ -65,16 +65,36 @@ static bool streq(const char *a, const char *b) {
     while (*a && *a == *b) { a++; b++; }
     return *a == *b;
 }
-static size_t arglen(char** argv) {
-    size_t len = 0;
-    while (argv[len]) len++;
-    return len;
-}
 extern "C" __attribute__((section(".text.entry")))
 int entry(Api *k, char** argv) {
+    const char *repo1 = repo;
+    const char *wanted = nullptr;
+    for (size_t i = 0; argv && argv[i]; i++) {
+        if (streq(argv[i], "-r") && argv[i + 1]) repo1 = argv[++i];
+        else if (streq(argv[i], "-S") && argv[i + 1]) wanted = argv[++i];
+        else {
+            k->println("usage: modman [-r user/repo] [-S name]", RED, 1);
+            return 1;
+        }
+    }
+    char base[256];
+    size_t base_len = 0;
+    if (!append(base, sizeof base, base_len, "get https://raw.githubusercontent.com/") ||
+        !append(base, sizeof base, base_len, repo1) ||
+        !append(base, sizeof base, base_len, "/refs/heads/main/")) {
+        k->println("repo name too long", RED, 1);
+        return 1;
+    }
+    char get_cmd[512];
+    size_t get_len = 0;
+    if (!append(get_cmd, sizeof get_cmd, get_len, base) ||
+        !append(get_cmd, sizeof get_cmd, get_len, "modules.list /temp/temp1")) {
+        k->println("command too long", RED, 1);
+        return 1;
+    }
+
     char mkdir_cmd[] = "mkdir /temp";
     char rm_cmd[]    = "rm /temp/temp1;rm /temp";
-    char get_cmd[]   = "get " URL " /temp/temp1";
     char sel_cmd[]   = "sel /temp/temp1 Module Manager\n";
     char clear_cmd[] = "clear";
     const char path[] = "/temp/temp1";
@@ -83,23 +103,23 @@ int entry(Api *k, char** argv) {
     if (k->cmd(get_cmd) != 0) return 1;
     size_t len = 0;
     char *text = read_file(k, path, &len);
-    if (!text) { k->println("could not read file", RED, 1); return 1; }
+    if (!text) { k->println("could not read file; cancelled", RED, 1); return 1; }
     Lines lines{};
     if (!split_lines(k, text, len, lines)) {
         k->kree(text);
-        k->println("out of memory", RED, 1);
+        k->println("out of memory; cancelled", RED, 1);
         return 1;
     }
-    const bool direct = arglen(argv) >= 2 && streq(argv[0], "-S");
+    const bool direct = wanted != nullptr;
     int status = -1;
     if (!direct) status = k->cmd(sel_cmd);
     if (direct || (status >= 0 && static_cast<size_t>(status) < lines.count)) {
         k->cmd(clear_cmd);
-        const char *name = direct ? argv[1] : lines.items[status];
-        const char *base = "get https://raw.githubusercontent.com/HackersOnTheInternet/AoS_modules/refs/heads/main/download/";
+        const char *name = direct ? wanted : lines.items[status];
         char download[512];
         size_t n = 0;
         if (!append(download, sizeof download, n, base) ||
+            !append(download, sizeof download, n, "download/") ||
             !append(download, sizeof download, n, name) ||
             !append(download, sizeof download, n, ".bin /modstore/") ||
             !append(download, sizeof download, n, name)) {
@@ -107,21 +127,38 @@ int entry(Api *k, char** argv) {
             return 1;
             }
         char mk[] = "mkdir /modstore";
+        char mk2[] = "mkdir /helpfiles";
         k->println("creating modstore...", WHITE, 1);
         k->cmd(mk);
+        k->cmd(mk2);
         k->print("downloading ", WHITE, 1);
         k->print(name, WHITE, 1);
         k->println("...", WHITE, 1);
         k->cmd(download);
-        char download2[512];
-        size_t n2 = 0;
-        k->println("downloading and running setup script", WHITE, 1);
-        if (!append(download2, sizeof download, n2, base) ||
-            !append(download2, sizeof download, n2, name) ||
-            !append(download2, sizeof download, n2, "-setup.sh /temp/setup.sh;/temp/setup.sh")) {
+        size_t n3 = 0;
+        char download3[512];
+        if (!append(download3, sizeof download3, n3, base) ||
+            !append(download3, sizeof download3, n3, "/") ||
+            !append(download3, sizeof download3, n3, name) ||
+            !append(download3, sizeof download3, n3, ".help /helpfiles/") ||
+            !append(download3, sizeof download3, n3, name)) {
             k->println("command too long", RED, 1);
             return 1;
             }
+        char download2[512];
+        size_t n2 = 0;
+        k->println("downloading setup script", WHITE, 1);
+        if (!append(download2, sizeof download2, n2, base) ||
+            !append(download2, sizeof download2, n2, "download/") ||
+            !append(download2, sizeof download2, n2, name) ||
+            !append(download2, sizeof download2, n2, "-setup.sh /temp/setup.sh")) {
+            k->println("command too long", RED, 1);
+            return 1;
+            }
+        k->cmd(download2);
+        k->println("running setup script", WHITE, 1);
+        char setup[] = "/temp/setup.sh";
+        k->cmd(setup);
         char rm_cmd2[] = "rm /temp/setup.sh";
         k->cmd(rm_cmd2);
         k->print("successfully installed ", WHITE, 1);
