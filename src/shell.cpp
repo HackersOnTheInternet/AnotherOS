@@ -43,6 +43,7 @@ void rc(char *cmd) {
     if (output == 1) println("Command did not complete successfully.", 0x00FF0000, 1);
     if (output == 2) println("Input is too long.", 0x00FF0000, 1);
     if (output == 3) println("Input is not a directory.", 0x00FF0000, 1);
+    if (output == 4) println("Invalid input", 0x00FF0000, 1);
 }
 void sksh() {
     update_leds();
