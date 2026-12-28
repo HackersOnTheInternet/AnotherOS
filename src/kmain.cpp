@@ -8,9 +8,11 @@
 #include "tools.h"
 #include "alloc_test.h"
 #include "sound.h"
+#include "userspace.h"
 // Kmain woo!
 void setup_dma();
 extern "C" void kmain() {
+    gtdtss_linit();
     if (display_ready()) {
         setup_timer();
         asm volatile("sti");

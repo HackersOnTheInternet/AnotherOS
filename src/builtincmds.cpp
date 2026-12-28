@@ -18,6 +18,7 @@
 #include "sound.h"
 #include "run_sh_script.h"
 #include "helpfiles.h"
+#include "userspace.h"
 struct command {
     const char* name;
     int (*func)(char*[255]);
@@ -382,6 +383,16 @@ int run_test(uint8_t test, char** argv) {
             cmd_clear(argv);
             return 0;
         }
+        case 3: {
+            constexpr uint64_t user_code = 0x400000;
+            constexpr uint64_t user_stack = 0x800000;
+            auto *code = reinterpret_cast<volatile uint8_t*>(user_code);
+            code[0] = 0xEB; // this is jmp $ (i got the machine code instructs from claude)
+            code[1] = 0xFE;
+            make_user(user_code);
+            make_user(user_stack);
+            enter_r3(user_code, user_stack + 0x1000);
+        }
         default: println("Could not find test", 0x00FF0000, 1); return 1;
     }
 }
@@ -405,6 +416,7 @@ int cmd_test(char** argv) {
             case 0: print("DEFAULTTEST", 0x00FFFFFF, 1); break;
             case 1: print("MEMALLOCTEST", 0x00FFFFFF, 1); break;
             case 2: print("COLORTEST", 0x00FFFFFF, 1); break;
+            case 3: print("USERSPACETEST"); break;
             default: print("ERROR", 0x00FF0000, 1); break;
         }
         println(" <", 0x00FFFFFF, 1);
@@ -414,14 +426,15 @@ int cmd_test(char** argv) {
             case 0: println("Default keyboard test", 0x00FFFFFF, 1); break;
             case 1: println("ALLOC.cpp test", 0x00FFFFFF, 1); break;
             case 2: println("Tests color", 0x00FFFFFF, 1); break;
+            case 3: println("Test userspace (warning: will hang the OS", 0x00FFFFFF, 1); break;
             default: println("ERROR", 0x00FF0000, 1); break;
         }
 
         char chr = wfk();
         switch (chr) {
             case 0x0A: return run_test(cy, argv);
-            case KEY_UP: if (cy > 0) cy -= 1; else cy = 2; break;
-            case KEY_DOWN: if (cy < 2) cy += 1; else cy = 0; break;
+            case KEY_UP: if (cy > 0) cy -= 1; else cy = 3; break;
+            case KEY_DOWN: if (cy < 3) cy += 1; else cy = 0; break;
             default: break;
         }
         if (chr == '\x1B') {
