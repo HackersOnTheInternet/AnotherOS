@@ -99,8 +99,11 @@ int entry(Api *k, char** argv) {
     char clear_cmd[] = "clear";
     const char path[] = "/temp/temp1";
     k->cmd(mkdir_cmd);
-    k->println("obtaining modlist...", WHITE, 1);
-    if (k->cmd(get_cmd) != 0) return 1;
+    const bool direct = wanted != nullptr;
+    if (!direct) {
+        k->println("obtaining modlist...", WHITE, 1);
+        if (k->cmd(get_cmd) != 0) return 1;
+    }
     size_t len = 0;
     char *text = read_file(k, path, &len);
     if (!text) { k->println("could not read file; cancelled", RED, 1); return 1; }
@@ -110,7 +113,6 @@ int entry(Api *k, char** argv) {
         k->println("out of memory; cancelled", RED, 1);
         return 1;
     }
-    const bool direct = wanted != nullptr;
     int status = -1;
     if (!direct) status = k->cmd(sel_cmd);
     if (direct || (status >= 0 && static_cast<size_t>(status) < lines.count)) {
@@ -134,7 +136,7 @@ int entry(Api *k, char** argv) {
         k->print("downloading ", WHITE, 1);
         k->print(name, WHITE, 1);
         k->println("...", WHITE, 1);
-        k->cmd(download);
+        if (k->cmd(download) != 0) return 1;
         size_t n3 = 0;
         char download3[512];
         if (!append(download3, sizeof download3, n3, base) ||
@@ -146,7 +148,7 @@ int entry(Api *k, char** argv) {
             k->println("command too long", RED, 1);
             return 1;
             }
-        k->cmd(download3);
+        if (k->cmd(download3) != 0) return 1;
         char download2[512];
         size_t n2 = 0;
         k->println("downloading setup script", WHITE, 1);
@@ -157,10 +159,10 @@ int entry(Api *k, char** argv) {
             k->println("command too long", RED, 1);
             return 1;
             }
-        k->cmd(download2);
+        if (k->cmd(download2) != 0) return 1;
         k->println("running setup script", WHITE, 1);
         char setup[] = "/temp/setup.sh";
-        k->cmd(setup);
+        if (k->cmd(setup) != 0) return 1;
         char rm_cmd2[] = "rm /temp/setup.sh";
         k->cmd(rm_cmd2);
         k->print("successfully installed ", WHITE, 1);

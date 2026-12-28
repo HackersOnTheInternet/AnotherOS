@@ -37,7 +37,7 @@ bool save_cb(const uint8_t *data, size_t len, void *ctx) {
 const char *err_text(int code) {
     switch (code) {
         case HTTP_ERR_URL:      return "bad URL";
-        case HTTP_ERR_HTTPS:    return "https:// is not supported (no TLS), use http://";
+        case HTTP_ERR_HTTPS:    return "[old?] https:// is not supported (no TLS), use http://";
         case HTTP_ERR_DNS:      return "could not resolve host";
         case HTTP_ERR_CONNECT:  return "could not connect";
         case HTTP_ERR_SEND:     return "send failed";
