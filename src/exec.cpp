@@ -1,5 +1,8 @@
 // Execution :)
 #include "exec.h"
+
+#include <bits/range_access.h>
+
 #include "fs.h"
 #include "stdint.h"
 #include "out.h"
@@ -12,6 +15,7 @@
 #include "module_api_internal.h"
 #include "keyboard.h"
 #include "shell.h"
+#include "userspace.h"
 // Module Apia
 static Api api {
     .print = print,
@@ -62,4 +66,16 @@ int kexecute(const char* path, char** argv) {
     int ret = entry(&api, argv);
     kree(dat);
     return ret;
+}
+void execute(const char* path, uint64_t STACK_SIZE) {
+    char *dat = rfile(path);
+    if (!dat) return;
+    uint64_t user_addr = 0x40000;
+    uint64_t user_stack = 0x80000;
+    make_user(user_stack);
+    make_user(user_addr);
+    auto *dest = reinterpret_cast<char*>(user_addr);
+    size_t size = fs_size(path);
+    for (size_t i = 0; i < size; i++) dest[i] = dat[i];
+    enter_r3(user_addr, user_stack + STACK_SIZE);
 }

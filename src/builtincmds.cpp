@@ -499,6 +499,16 @@ int cmd_fmnt(char **argv) {
     disk_test();
     return 0;
 }
+int cmd_urun(char **argv) {
+    if (!argv[1]) return 2;
+    if (!argv[2]) return 2;
+    int64_t buf = 0;
+    bool v = parse_int(argv[2], 16, &buf);
+    if (!v) { println("Invalid stack size.", 0x00FF0000, 1); return 4; }
+    char *p = argv[1];
+    execute(p, buf);
+    return 0;
+}
 static bool starts_with(const char *s, const char *prefix) {
     while (*prefix) {
         if (*s++ != *prefix++) return false;
@@ -506,7 +516,7 @@ static bool starts_with(const char *s, const char *prefix) {
     return true;
 } // helper function
 // define commands here
-constexpr std::array<command, 22> cmdmap {{
+constexpr std::array<command, 23> cmdmap {{
     {.name = "clear", .func = cmd_clear},
     {.name = "cls", .func = cmd_cls},
     {.name = "cuda", .func = cmd_cls},
@@ -529,6 +539,7 @@ constexpr std::array<command, 22> cmdmap {{
     {.name = "sel", .func = cmd_select},
     {.name = "sleep", .func = cmd_sleep},
     {.name = "helpf", .func = cmd_helpf},
+    {.name = "urun", .func = cmd_urun},
 }};
 int run_command(char *cmd) {
     if (!cmd || !*cmd) return -2;
